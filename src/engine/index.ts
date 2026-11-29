@@ -14,6 +14,7 @@ export { PLANS, validerPlan } from './plans';
 export { ROLES, getRole } from './roles';
 export { choisirPlan, nombresDeJoueurs, sallesDisponibles } from './mise-en-place';
 export { nomJoueur } from './outils';
+export { spectreParmi, victimeASauver } from './nuit';
 export { compterMainsLevees, compterVotes, mortsVotent, votantsDuJour, type ResultatVote } from './vote';
 
 /** Crée une partie à partir d'un plan (prénoms facultatifs, dans l'ordre des sièges). */

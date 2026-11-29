@@ -26,6 +26,7 @@ import {
   decoderPlan,
   memoriser,
   remplacerSalle,
+  spectreParmi,
   PARAM_PARTAGE,
 } from '../engine';
 import { consigneReveil, modeSaisie } from './consignes';
@@ -147,8 +148,8 @@ interface Ui {
   erreur: string | null;
   /** Écran du générateur ouvert (null = fermé). */
   generateur: EtatGenerateur | null;
-  /** Rôle montré en plein écran à l'Oracle (null = rien à montrer). */
-  revelation: JoueurId | null;
+  /** Résultat montré en plein écran au joueur qui vient d'agir (null = rien à montrer). */
+  revelation: Revelation | null;
   /** États d'avant chaque action, pour « Annuler ». */
   historique: Historique;
   /** Salle montrée en QR code pour la partager (null = écran fermé). */
@@ -170,6 +171,15 @@ interface Ui {
   /** Vote à main levée : joueur touché, dont on saisit les mains. */
   cibleMains: JoueurId | null;
 }
+
+/**
+ * Ce qu'on montre en grand au joueur, tablette tournée vers lui :
+ * - Oracle : le rôle du joueur désigné ;
+ * - Instinct : un pouce levé s'il y a au moins un Spectre parmi les 3, une croix sinon.
+ */
+type Revelation =
+  | { type: 'oracle'; cible: JoueurId }
+  | { type: 'instinct'; cibles: JoueurId[]; spectre: boolean };
 
 const ui: Ui = {
   etat: null,
@@ -248,11 +258,18 @@ function jouer(action: Action): void {
   try {
     const avant = ui.etat;
     ui.etat = appliquer(avant, action);
+    // Résultat à montrer en grand, calculé sur l'état d'avant (celui où l'Instinct a désigné).
+    const revelation: Revelation | null =
+      action.type === 'oracle-voir'
+        ? { type: 'oracle', cible: action.cible }
+        : action.type === 'instinct-designer'
+          ? { type: 'instinct', cibles: action.cibles, spectre: spectreParmi(avant, action.cibles) }
+          : null;
     ui.historique = memoriser(ui.historique, avant);
     viderSaisie();
     sauvegarder();
-    // L'Oracle a désigné quelqu'un : on montre son rôle en grand pour le lui faire voir.
-    if (action.type === 'oracle-voir') ui.revelation = action.cible;
+    // L'Oracle ou l'Instinct a désigné : on montre le résultat en grand pour le lui faire voir.
+    if (revelation) ui.revelation = revelation;
   } catch (e) {
     ui.erreur = e instanceof Error ? e.message : String(e);
   }
@@ -514,6 +531,19 @@ function saisieMainsLevees(etape: Extract<Etape, { type: 'vote' }>): string {
 /** Erreur de saisie du vote en cours (trop de mains…), affichée sans bloquer l'écran. */
 let erreurVote: string | null = null;
 
+/**
+ * Pourquoi la Sainte n'a personne à sauver (texte pour le MJ seul) :
+ * pas d'attaque, victime protégée, ou Augure vue qui mourra quoi qu'il arrive.
+ */
+function sansVictimeASauver(etat: EtatPartie): string {
+  const victime = etat.victimeSpectres;
+  if (victime === null) return 'Pas de victime cette nuit.';
+  if (etat.augureVue === victime) {
+    return `La victime (${nom(victime)}) est l'Augure vue : rien ne peut la sauver. Ne montre personne, la potion est gardée.`;
+  }
+  return `La victime (${nom(victime)}) est protégée : elle ne mourra pas. Ne montre personne, la potion est gardée.`;
+}
+
 function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
   const etat = ui.etat!;
   const choisis = ui.selection.map(nom).join(', ') || '—';
@@ -571,7 +601,7 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
         const victime = etape.ciblesPossibles[0];
         saisie =
           victime === undefined
-            ? `<p>Pas de victime cette nuit.</p><div class="boutons">${bouton('Continuer', 'data-sainte="non"', 'principal')}</div>`
+            ? `<p>${sansVictimeASauver(etat)}</p><div class="boutons">${bouton('Continuer', 'data-sainte="non"', 'principal')}</div>`
             : `<p>Victime : <strong>${nom(victime)}</strong></p>
                <div class="boutons">
                  ${bouton('Sauver la victime', 'data-sainte="oui"', 'principal')}
@@ -749,8 +779,25 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
   }
 }
 
-/** Plein écran pour montrer à l'Oracle le rôle du joueur qu'il a désigné. */
-function ecranRevelation(id: JoueurId): string {
+/** Plein écran pour montrer au joueur le résultat de son pouvoir (Oracle ou Instinct). */
+function ecranRevelation(r: Revelation): string {
+  return r.type === 'oracle' ? revelationOracle(r.cible) : revelationInstinct(r.cibles, r.spectre);
+}
+
+/** L'Instinct : pouce levé s'il y a un Spectre parmi les 3, grande croix sinon (il perd alors son pouvoir). */
+function revelationInstinct(cibles: JoueurId[], spectre: boolean): string {
+  return `
+    <main class="revelation instinct ${spectre ? 'oui' : 'non'}" aria-label="Résultat à montrer à l'Instinct">
+      <p class="revelation-qui">${cibles.map(nom).join(' · ')}</p>
+      <div class="revelation-signe" role="img" aria-label="${spectre ? 'Oui' : 'Non'}">${spectre ? '👍' : '✕'}</div>
+      <h1 class="revelation-role">${spectre ? 'Il y a un Spectre parmi eux' : 'Aucun Spectre parmi eux'}</h1>
+      ${spectre ? '' : "<p class=\"revelation-qui\">L'Instinct perd son pouvoir.</p>"}
+      ${bouton('Continuer', 'data-fin-revelation', 'discret')}
+    </main>`;
+}
+
+/** L'Oracle : le rôle du joueur qu'il a désigné. */
+function revelationOracle(id: JoueurId): string {
   const joueur = ui.etat!.joueurs.find((j) => j.id === id)!;
   const role = ROLES[joueur.role];
   return `

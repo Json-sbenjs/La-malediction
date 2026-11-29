@@ -66,7 +66,7 @@ tests/
     ├── aides.ts         outils partagés (planDeTest, jouerNuit, finirNuit…)
     ├── roles.test.ts, plans.test.ts, mise-en-place.test.ts
     ├── nuit.test.ts, resolution-nuit.test.ts, mort.test.ts
-    ├── vote.test.ts, vote-main-levee.test.ts, victoire.test.ts, premiere-nuit.test.ts, trinite.test.ts
+    ├── vote.test.ts, vote-main-levee.test.ts, victoire.test.ts, sainte-et-instinct.test.ts, premiere-nuit.test.ts, trinite.test.ts
     ├── nouveaux-roles.test.ts   les 14 rôles ajoutés après la deadline
     ├── historique.test.ts   annuler la dernière action
     ├── plans-demo.test.ts, generateur.test.ts, ajustement.test.ts
