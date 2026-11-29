@@ -363,7 +363,7 @@ button.rond { width: 48px; padding: 0; font-size: 22px; }
 }
 .raccourci p { color: var(--encre-douce); }
 
-/* ── Révélation à l'Oracle (plein écran) ─────────── */
+/* ── Révélation à l'Oracle et à l'Instinct (plein écran) ── */
 .revelation {
   min-height: 100vh;
   display: flex;
@@ -385,6 +385,21 @@ button.rond { width: 48px; padding: 0; font-size: 22px; }
 }
 .revelation-role { font-size: clamp(40px, 7vw, 72px); line-height: 1.05; }
 .revelation .discret { margin-top: var(--espace-2); }
+/* Instinct : un grand signe lisible de loin (pouce levé = un Spectre parmi les 3, croix = aucun). */
+.revelation-signe {
+  width: min(46vh, 70vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 6px solid var(--eveil);
+  font-size: min(26vh, 40vw);
+  line-height: 1;
+  box-shadow: var(--ombre-carte);
+}
+.revelation.instinct.non .revelation-signe { border-color: var(--sang); color: var(--sang); font-weight: 700; }
+.revelation.instinct.oui .revelation-role { color: var(--eveil); }
+.revelation.instinct.non .revelation-role { color: var(--sang); }
 
 /* ── Nuit d'explication : un rôle à la fois ─────── */
 .progression { color: var(--encre-douce); font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }

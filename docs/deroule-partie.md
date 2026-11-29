@@ -55,19 +55,21 @@ Un rôle sans joueur qui peut agir (mort, occupé, pouvoir perdu ou déjà utili
 | 30 | Oracle | — | voit le rôle d'un joueur |
 | 33 | Médium | au moins un mort | pointe un mort puis un vivant ; le mort mime |
 | 36 | Inquisiteur | — | marque un joueur : une voix contre lui au vote du lendemain |
-| 40 | Instinct | pouvoir pas perdu | désigne 3 joueurs : s'il n'y a aucun Spectre, il perd son pouvoir |
+| 40 | Instinct | pouvoir pas perdu | désigne 3 joueurs ; le MJ lui montre en grand un pouce levé s'il y a au moins un Spectre parmi eux, une croix sinon (il perd alors son pouvoir) |
 | 45 | Enchanteur | sort pas utilisé, veut l'utiliser | endort les Spectres (ni Spectres, ni Originel, ni Maudit cette nuit) |
 | 50 | Spectres | pas endormis | désignent une victime |
 | 52 | Originel | sort pas utilisé, il y a une victime | transforme la victime en Spectre au lieu de la tuer |
 | 55 | Maudit | nuit paire, pas endormi | peut tuer un Spectre |
 | 57 | Augure | pas occupée, Spectres pas endormis | elle a espionné pendant le réveil des Spectres ; le MJ dit si elle a été vue : si oui, elle meurt au matin, en plus de la victime, et rien ne la sauve (ni protection ni Sainte) |
-| 60 | Sainte | sort pas utilisé, il y a une victime | sauve la victime des Spectres |
+| 60 | Sainte | sort pas utilisé, il y a une victime qui va vraiment mourir | sauve la victime des Spectres. Pas de potion gâchée : une victime protégée par le Protecteur, ou l'Augure vue, ne lui est pas proposée (le MJ ne lui montre personne, la potion est gardée) |
 | 70 | Vipère | sort pas utilisé | empoisonne un joueur |
 | 80 | Sectaire | — | enrôle un joueur non enrôlé ; le MJ lui montre le Sectaire |
 | 85 | Envoûteur | — | charme 2 joueurs |
 | 90 | Nécromancien | sort pas utilisé, au moins un mort | ressuscite un mort en Revenant ; le MJ lui montre le Nécromancien |
 
 Un enrôlé ne peut jamais viser le Sectaire avec son pouvoir.
+
+Après le choix de l'**Oracle** et de l'**Instinct**, l'appli affiche le résultat en plein écran pour que le MJ tourne la tablette vers le joueur : le rôle désigné pour l'Oracle, un 👍 ou une ✕ pour l'Instinct.
 
 ## 4. Fin de nuit — `resolution-nuit.ts`
 
@@ -116,5 +118,6 @@ Un enrôlé ne peut jamais viser le Sectaire avec son pouvoir.
 ## Écarts encore ouverts
 
 - **FigJam à mettre à jour** (bloqué par la limite d'appels Figma du forfait Starter) : nuit d'explication rôle par rôle, ordre de la Nuit Type ci-dessus, Nécromancien confirmé (à placer après l'Envoûteur), bloc « si l'Oracle en vie » de l'Originel à renommer, Sainte qui « sauve la victime », bloc de l'Adepte (« mentor » et non « modèle »), Usurpateur avant les autres effets, successeur de l'Alpha, Sacrifié, Bourreau, vote rapide, dissolution Trinité / Doubles, Sectaire, test de victoire après la nuit, sections « architecture du code » et « planning » à jour.
+- **FigJam, aussi** : la Sainte qui n'a pas de victime à sauver si elle est protégée ou si c'est l'Augure vue (rang 60), l'écran plein de l'Instinct (rang 40).
 - **FigJam, aussi** : l'écran « Modifier la salle » avant le lancement (§ 1) et le vote à main levée (§ 6).
 - **FigJam, aussi** : la question « l'Augure a-t-elle été vue ? » (rang 57) et les morts (ils votent les jours pairs, parlent les jours impairs).

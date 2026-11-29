@@ -29,8 +29,12 @@ describe('Augure', () => {
       spectre: { type: 'spectres-attaquer', cible: 1 },
       augure: { type: 'augure-vue', vue: true },
     });
-    etat = appliquer(etat, { type: 'sainte-sauver', utiliser: true });
+    // La Sainte ne se voit pas proposer de victime : sa potion ne servirait à rien.
+    expect(etapeSuivante(etat)).toMatchObject({ role: 'sainte', ciblesPossibles: [] });
+    expect(() => appliquer(etat, { type: 'sainte-sauver', utiliser: true })).toThrow(/gâchée/);
+    etat = appliquer(etat, { type: 'sainte-sauver', utiliser: false });
     expect(etapeSuivante(etat)).toMatchObject({ type: 'resolution-nuit', morts: [1] });
+    expect(etat.joueurs[4].memoire.pouvoirUtilise).toBe(false); // la potion est gardée
   });
 
   it('pas vue : il ne se passe rien', () => {
