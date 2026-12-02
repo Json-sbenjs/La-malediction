@@ -121,7 +121,7 @@ Après le choix de l'**Oracle** et de l'**Instinct**, l'appli affiche le résult
 
 Les morts continuent de jouer : le MJ peut leur donner un pouvoir à tout moment de la nuit ou du jour.
 
-- **Bouton « 🕯️ Event »** : dans la barre du haut, à la même hauteur que « Annuler », mais **tout à gauche** (loin de « Annuler », à droite) pour éviter les fausses manipulations.
+- **Bouton « Event »** : dans la barre du haut, à gauche, **juste après le titre Nuit / Jour**, dans le même style que « Annuler » et « Quitter » (sans emoji). Il reste loin de « Annuler » (à droite) pour éviter les fausses manipulations.
   Visible la nuit et le jour (pas pendant la nuit d'explication), actif dès qu'il y a **au moins un mort**.
 - Il ouvre un écran avec les **3 pouvoirs en grand** :
 

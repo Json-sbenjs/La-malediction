@@ -921,16 +921,16 @@ function ecranPartie(): string {
   return `
     <header class="barre">
       <span class="gauche-barre">
+        <span class="phase">${titrePhase(etat)}</span>
         ${
           etat.phase.type === 'nuit' || etat.phase.type === 'jour'
             ? bouton(
-                `🕯️ Event${etat.evenementMorts ? ' (prévu)' : ''}`,
+                `Event${etat.evenementMorts ? ' (prévu)' : ''}`,
                 `data-event-morts ${peutLancerEvenement(etat) ? '' : 'disabled title="Il faut au moins un mort"'}`,
-                `bouton-morts ${etat.evenementMorts ? 'actif' : ''}`,
+                'discret',
               )
             : ''
         }
-        <span class="phase">${titrePhase(etat)}</span>
       </span>
       <span class="actions-barre">
         ${bouton('↶ Annuler', `data-annuler ${ui.historique.length === 0 ? 'disabled' : ''}`, 'discret')}
