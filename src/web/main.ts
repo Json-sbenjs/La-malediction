@@ -12,6 +12,7 @@ import {
   etapeSuivante,
   nombresDeJoueurs,
   nomJoueur,
+  peutLancerEvenement,
   sallesDisponibles,
   type Action,
   type Camp,
@@ -20,15 +21,17 @@ import {
   type Joueur,
   type JoueurId,
   type Historique,
+  type PouvoirMorts,
   type Plan,
   type RoleId,
   annuler,
   decoderPlan,
   memoriser,
   remplacerSalle,
+  spectreParmi,
   PARAM_PARTAGE,
 } from '../engine';
-import { consigneReveil, modeSaisie } from './consignes';
+import { POUVOIRS_MORTS, consigneReveil, modeSaisie } from './consignes';
 import {
   clicGenerateur,
   deplacerDansGenerateur,
@@ -45,7 +48,7 @@ import {
   type EtatAjustement,
 } from './ajustement';
 import { densite } from './densite';
-import { SI_PAS_D_IMAGE } from './images';
+import { SI_PAS_D_IMAGE, icone } from './images';
 import { arreterScan, demarrerScan, ecranPartage, ecranScanner, lienDePartage } from './partage';
 import { PLANS_DEMO } from './plans-demo';
 import {
@@ -164,8 +167,8 @@ interface Ui {
   erreur: string | null;
   /** Écran du générateur ouvert (null = fermé). */
   generateur: EtatGenerateur | null;
-  /** Rôle montré en plein écran à l'Oracle (null = rien à montrer). */
-  revelation: JoueurId | null;
+  /** Résultat montré en plein écran au joueur qui vient d'agir (null = rien à montrer). */
+  revelation: Revelation | null;
   /** États d'avant chaque action, pour « Annuler ». */
   historique: Historique;
   /** Salle montrée en QR code pour la partager (null = écran fermé). */
@@ -186,7 +189,18 @@ interface Ui {
   voteAlpha: JoueurId | null;
   /** Vote à main levée : joueur touché, dont on saisit les mains. */
   cibleMains: JoueurId | null;
+  /** Écran « Event des morts » ouvert (les 3 pouvoirs en grand). */
+  menuMorts: boolean;
 }
+
+/**
+ * Ce qu'on montre en grand au joueur, tablette tournée vers lui :
+ * - Oracle : le rôle du joueur désigné ;
+ * - Instinct : un pouce levé s'il y a au moins un Spectre parmi les 3, une croix sinon.
+ */
+type Revelation =
+  | { type: 'oracle'; cible: JoueurId }
+  | { type: 'instinct'; cibles: JoueurId[]; spectre: boolean };
 
 const ui: Ui = {
   etat: null,
@@ -203,6 +217,7 @@ const ui: Ui = {
   mains: {},
   voteAlpha: null,
   cibleMains: null,
+  menuMorts: false,
   salle: sallesDisponibles(tousLesPlans())[0] ?? '',
   nbJoueurs: 0,
   prenoms: [],
@@ -229,12 +244,22 @@ function restaurer(): void {
     const brut = localStorage.getItem(CLE_SAUVEGARDE);
     if (!brut) return;
     const { etat, plan, historique } = JSON.parse(brut) as { etat: EtatPartie; plan: Plan; historique?: Historique };
-    ui.etat = etat;
+    ui.etat = completer(etat);
     ui.plan = plan;
-    ui.historique = historique ?? [];
+    ui.historique = (historique ?? []).map(completer);
   } catch {
     // Sauvegarde illisible : on repart de zéro.
   }
+}
+
+/** Partie sauvegardée avant l'event des morts : on ajoute les champs qui manquent. */
+function completer(etat: EtatPartie): EtatPartie {
+  return {
+    ...etat,
+    evenementMorts: etat.evenementMorts ?? null,
+    victimeMorts: etat.victimeMorts ?? null,
+    voixMorts: etat.voixMorts ?? null,
+  };
 }
 
 /** Remet à zéro la saisie (sélection, votes) entre deux étapes. */
@@ -255,6 +280,7 @@ function annulerDerniereAction(): void {
   ui.etat = retour.etat;
   ui.historique = retour.historique;
   ui.revelation = null;
+  ui.menuMorts = false;
   viderSaisie();
   sauvegarder();
   jouerEffet('ui_annuler');
@@ -266,11 +292,18 @@ function jouer(action: Action): void {
   try {
     const avant = ui.etat;
     ui.etat = appliquer(avant, action);
+    // Résultat à montrer en grand, calculé sur l'état d'avant (celui où l'Instinct a désigné).
+    const revelation: Revelation | null =
+      action.type === 'oracle-voir'
+        ? { type: 'oracle', cible: action.cible }
+        : action.type === 'instinct-designer'
+          ? { type: 'instinct', cibles: action.cibles, spectre: spectreParmi(avant, action.cibles) }
+          : null;
     ui.historique = memoriser(ui.historique, avant);
     viderSaisie();
     sauvegarder();
-    // L'Oracle a désigné quelqu'un : on montre son rôle en grand pour le lui faire voir.
-    if (action.type === 'oracle-voir') ui.revelation = action.cible;
+    // L'Oracle ou l'Instinct a désigné : on montre le résultat en grand pour le lui faire voir.
+    if (revelation) ui.revelation = revelation;
     // Sons : transition, morts, réveil du rôle suivant… ou au moins « validé ».
     const lot = sonsDuChangement(avant, action, ui.etat);
     if (lot.length > 0) jouerLot(lot);
@@ -349,10 +382,10 @@ function enExplication(): boolean {
 
 function titrePhase(etat: EtatPartie): string {
   const p = etat.phase;
-  if (p.type === 'explication') return "📜 Nuit d'explication";
-  if (p.type === 'nuit') return p.numero === 1 ? '🌙 Première nuit' : `🌙 Nuit ${p.numero}`;
-  if (p.type === 'jour') return p.numero === 0 ? "☀️ Élection de l'Alpha" : `☀️ Jour ${p.numero}`;
-  return '🏁 Fin de partie';
+  if (p.type === 'explication') return `${icone('parchemin')} Nuit d'explication`;
+  if (p.type === 'nuit') return `${icone('lune')} ${p.numero === 1 ? 'Première nuit' : `Nuit ${p.numero}`}`;
+  if (p.type === 'jour') return `${icone('soleil')} ${p.numero === 0 ? "Élection de l'Alpha" : `Jour ${p.numero}`}`;
+  return `${icone('fin')} Fin de partie`;
 }
 
 /** Sièges que le MJ peut toucher à cette étape. */
@@ -363,6 +396,7 @@ function siegesActifs(etape: Etape): JoueurId[] {
     case 'reveil':
       return modeSaisie(etape.role, enExplication()).type === 'cibles' ? etape.ciblesPossibles : [];
     case 'decision':
+    case 'reveil-morts':
       return etape.ciblesPossibles;
     case 'election-alpha':
       return etape.candidats;
@@ -411,9 +445,9 @@ function ecranChoix(): string {
           .map((n) => bouton(String(n), `data-nb="${n}"`, n === ui.nbJoueurs ? 'actif' : ''))
           .join('')}</div>
         <div class="choix-ligne">
-          ${ui.nbJoueurs > 0 ? bouton('✏️ Modifier la salle (joueurs en plus ou en moins)', 'data-modifier-salle') : ''}
-          ${bouton('🛠️ Salle sur mesure', 'data-ouvrir-generateur')}
-          ${bouton('📷 Scanner une salle', 'data-scanner')}
+          ${ui.nbJoueurs > 0 ? bouton(`${icone('modifier')} Modifier la salle (joueurs en plus ou en moins)`, 'data-modifier-salle') : ''}
+          ${bouton(`${icone('sur-mesure')} Salle sur mesure`, 'data-ouvrir-generateur')}
+          ${bouton(`${icone('scanner')} Scanner une salle`, 'data-scanner')}
           ${estPerso(ui.salle, ui.nbJoueurs) ? bouton('Partager (QR code)', 'data-partager') : ''}
           ${estPerso(ui.salle, ui.nbJoueurs) ? bouton('Supprimer ce plan', 'data-supprimer-plan', 'discret') : ''}
         </div>
@@ -450,7 +484,7 @@ function carteSons(): string {
           : "Quatre musiques sombres au choix, jouées hors partie et la nuit (le jour, seulement l'ambiance). Tu peux aussi mettre un fichier de la tablette (MP3, M4A…) : il reste sur cet appareil."
       }</p>
       <div class="choix-ligne">
-        <label class="bouton-fichier">🎵 Choisir ma musique<input type="file" accept="audio/*" data-musique-fichier hidden></label>
+        <label class="bouton-fichier">${icone('musique')} Choisir ma musique<input type="file" accept="audio/*" data-musique-fichier hidden></label>
       </div>
       <p class="credits-sons">Musiques : « Creepy Hallow », « Evil Incoming » et « Burt's Requiem » (freepd.com, domaine
         public), « Haunted Houses » de HoliznaCC0 (CC0). Sons : « Oculus Audio Pack 01 » d'Oculus VR, LLC, sous licence CC BY 4.0, et sons libres CC0 de
@@ -463,7 +497,9 @@ function carteSons(): string {
 function siege(j: Joueur, etape: Etape, actifs: JoueurId[], compte: Record<JoueurId, number>): string {
   const pos = ui.plan?.sieges.find((s) => s.numero === j.id)?.position ?? { x: 50, y: 50 };
   const etat = ui.etat!;
-  const acteur = (etape.type === 'reveil' || etape.type === 'explication') && etape.acteurs.includes(j.id);
+  const acteur =
+    ((etape.type === 'reveil' || etape.type === 'explication') && etape.acteurs.includes(j.id)) ||
+    (etape.type === 'reveil-morts' && etape.morts.includes(j.id));
   const classes = [
     'siege',
     `camp-${j.camp}`,
@@ -473,13 +509,15 @@ function siege(j: Joueur, etape: Etape, actifs: JoueurId[], compte: Record<Joueu
     acteur ? 'acteur' : '',
   ].join(' ');
   const badges = [
-    etat.alpha === j.id ? '👑' : '',
-    j.statuts.protege ? '🛡️' : '',
-    j.statuts.occupe ? '💤' : '',
-    etat.marque === j.id ? '🪶' : '',
-    j.statuts.enrole ? '⛓️' : '',
-    j.statuts.charme ? '🎵' : '',
-    j.vivant ? '' : '💀',
+    etat.alpha === j.id ? icone('couronne', 'Alpha') : '',
+    j.statuts.protege ? icone('protege', 'protégé') : '',
+    j.statuts.occupe ? icone('occupe', 'occupé') : '',
+    etat.marque === j.id ? icone('marque', "marqué par l'Inquisiteur") : '',
+    etat.victimeMorts === j.id ? icone('victime-morts', 'visé par les morts') : '',
+    etat.voixMorts === j.id ? icone('bougie', 'voix des morts contre lui') : '',
+    j.statuts.enrole ? icone('enrole', 'enrôlé') : '',
+    j.statuts.charme ? icone('charme', 'charmé') : '',
+    j.vivant ? '' : icone('mort', 'mort'),
   ].join('');
   const vote = ui.votes[j.id];
   const infoVote = [
@@ -510,7 +548,7 @@ function totalMains(): number {
 /** Vote voix par voix : toucher un votant, puis le joueur qu'il vise. */
 function saisieVoixParVoix(): string {
   return `
-    <p class="consigne">Touche un votant, puis le joueur qu'il vise. La voix de l'Alpha 👑 compte double.</p>
+    <p class="consigne">Touche un votant, puis le joueur qu'il vise. La voix de l'Alpha ${icone('couronne')} compte double.</p>
     <p>${
       ui.votant === null
         ? 'Touche un votant, ou directement le joueur à éliminer.'
@@ -551,7 +589,7 @@ function saisieMainsLevees(etape: Extract<Etape, { type: 'vote' }>): string {
           .map((k) => bouton(String(k), `data-mains="${k}" ${k - n > nbVotants - total ? 'disabled' : ''}`, k === n ? 'actif' : ''))
           .join('')}</div>
         ${bouton(
-          `👑 L'Alpha (${nom(alpha)}) a levé la main contre ${nom(cible)}`,
+          `${icone('couronne')} L'Alpha (${nom(alpha)}) a levé la main contre ${nom(cible)}`,
           `data-vote-alpha="${cible}" aria-pressed="${ui.voteAlpha === cible}" ${n === 0 ? 'disabled' : ''}`,
           ui.voteAlpha === cible ? 'actif' : '',
         )}
@@ -562,13 +600,26 @@ function saisieMainsLevees(etape: Extract<Etape, { type: 'vote' }>): string {
       </div>`;
   }
   return `
-    <p class="consigne">Compte les mains levées contre chaque joueur. La voix de l'Alpha 👑 compte double : dis contre qui il a levé la main.</p>
+    <p class="consigne">Compte les mains levées contre chaque joueur. La voix de l'Alpha ${icone('couronne')} compte double : dis contre qui il a levé la main.</p>
     ${saisie}
     <p class="max">Mains comptées : ${total} sur ${nbVotants} votants.</p>`;
 }
 
 /** Erreur de saisie du vote en cours (trop de mains…), affichée sans bloquer l'écran. */
 let erreurVote: string | null = null;
+
+/**
+ * Pourquoi la Sainte n'a personne à sauver (texte pour le MJ seul) :
+ * pas d'attaque, victime protégée, ou Augure vue qui mourra quoi qu'il arrive.
+ */
+function sansVictimeASauver(etat: EtatPartie): string {
+  const victime = etat.victimeSpectres;
+  if (victime === null) return 'Pas de victime cette nuit.';
+  if (etat.augureVue === victime) {
+    return `La victime (${nom(victime)}) est l'Augure vue : rien ne peut la sauver. Ne montre personne, la potion est gardée.`;
+  }
+  return `La victime (${nom(victime)}) est protégée : elle ne mourra pas. Ne montre personne, la potion est gardée.`;
+}
 
 function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
   const etat = ui.etat!;
@@ -627,7 +678,7 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
         const victime = etape.ciblesPossibles[0];
         saisie =
           victime === undefined
-            ? `<p>Pas de victime cette nuit.</p><div class="boutons">${bouton('Continuer', 'data-sainte="non"', 'principal')}</div>`
+            ? `<p>${sansVictimeASauver(etat)}</p><div class="boutons">${bouton('Continuer', 'data-sainte="non"', 'principal')}</div>`
             : `<p>Victime : <strong>${nom(victime)}</strong></p>
                <div class="boutons">
                  ${bouton('Sauver la victime', 'data-sainte="oui"', 'principal')}
@@ -660,6 +711,22 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
         ${saisie}`;
     }
 
+    case 'reveil-morts': {
+      const pouvoir = POUVOIRS_MORTS[etape.pouvoir];
+      return `
+        <p class="progression">Event des morts</p>
+        <div class="signe-morts">${icone(pouvoir.icone)}</div>
+        <h2 class="titre-role">Les morts · ${pouvoir.titre}</h2>
+        <p class="consigne">${pouvoir.consigne}</p>
+        <p class="qui">Morts : ${etape.morts.map(nom).join(', ')}</p>
+        <p>Touche un vivant sur le plan. Choix : <strong>${choisis}</strong></p>
+        <div class="boutons">
+          ${valider(ui.selection.length === 1)}
+          ${bouton('Les morts ne font rien', 'data-passer')}
+        </div>
+        <p class="note">Ensuite : ${apresLesMorts(etat)}.</p>`;
+    }
+
     case 'resolution-nuit':
       return `
         <h2>Fin de la nuit</h2>
@@ -668,6 +735,11 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
             ? "Personne n'est mort cette nuit."
             : `Mort${etape.morts.length > 1 ? 's' : ''} de la nuit : <strong>${etape.morts.map(nom).join(', ')}</strong>`
         }</p>
+        ${
+          etat.voixMorts !== null
+            ? `<p>${icone('bougie')} À annoncer au matin : les morts mettent une voix contre <strong>${nom(etat.voixMorts)}</strong> au vote.</p>`
+            : ''
+        }
         <div class="boutons">${bouton('Le village se réveille', 'data-passer', 'principal')}</div>`;
 
     case 'decision': {
@@ -743,27 +815,32 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
       const rappels = `
         ${
           etat.marque !== null && etat.joueurs.some((j) => j.id === etat.marque && j.vivant)
-            ? `<p>🪶 Marque de l'Inquisiteur : ${nom(etat.marque)} part avec une voix contre lui.</p>`
+            ? `<p>${icone('marque')} Marque de l'Inquisiteur : ${nom(etat.marque)} part avec une voix contre lui.</p>`
+            : ''
+        }
+        ${
+          etat.voixMorts !== null && etat.joueurs.some((j) => j.id === etat.voixMorts && j.vivant)
+            ? `<p>${icone('bougie')} Voix des morts : ${nom(etat.voixMorts)} part avec une voix contre lui.</p>`
             : ''
         }
         ${
           !etat.joueurs.some((j) => !j.vivant)
             ? ''
             : mortsVotent(etape.numero)
-              ? `<p>🕯️ Jour pair : les morts votent aussi (1 voix chacun)${
+              ? `<p>${icone('bougie')} Jour pair : les morts votent aussi (1 voix chacun)${
                   ui.modeVote === 'mains' ? ', compte leurs mains' : ', touche-les comme les vivants'
                 }.</p>`
-              : '<p>🕯️ Jour impair : les morts peuvent parler, mais ne votent pas.</p>'
+              : `<p>${icone('bougie')} Jour impair : les morts peuvent parler, mais ne votent pas.</p>`
         }
         ${
           etat.joueurs.some((j) => j.vivant && j.statuts.enrole)
-            ? '<p>⛓️ Les enrôlés doivent voter comme le Sectaire.</p>'
+            ? `<p>${icone('enrole')} Les enrôlés doivent voter comme le Sectaire.</p>`
             : ''
         }`;
       const modes = `
         <div class="choix-ligne" role="group" aria-label="Façon de saisir le vote">
-          ${bouton('✋ Main levée', 'data-mode-vote="mains"', ui.modeVote === 'mains' ? 'actif' : '')}
-          ${bouton('👆 Voix par voix', 'data-mode-vote="voix"', ui.modeVote === 'voix' ? 'actif' : '')}
+          ${bouton(`${icone('main-levee')} Main levée`, 'data-mode-vote="mains"', ui.modeVote === 'mains' ? 'actif' : '')}
+          ${bouton(`${icone('voix-par-voix')} Voix par voix`, 'data-mode-vote="voix"', ui.modeVote === 'voix' ? 'actif' : '')}
         </div>`;
       return `
         <h2>Vote du village</h2>
@@ -805,8 +882,25 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
   }
 }
 
-/** Plein écran pour montrer à l'Oracle le rôle du joueur qu'il a désigné. */
-function ecranRevelation(id: JoueurId): string {
+/** Plein écran pour montrer au joueur le résultat de son pouvoir (Oracle ou Instinct). */
+function ecranRevelation(r: Revelation): string {
+  return r.type === 'oracle' ? revelationOracle(r.cible) : revelationInstinct(r.cibles, r.spectre);
+}
+
+/** L'Instinct : pouce levé s'il y a un Spectre parmi les 3, grande croix sinon (il perd alors son pouvoir). */
+function revelationInstinct(cibles: JoueurId[], spectre: boolean): string {
+  return `
+    <main class="revelation instinct ${spectre ? 'oui' : 'non'}" aria-label="Résultat à montrer à l'Instinct">
+      <p class="revelation-qui">${cibles.map(nom).join(' · ')}</p>
+      <div class="revelation-signe">${spectre ? icone('oui', 'Oui') : icone('non', 'Non')}</div>
+      <h1 class="revelation-role">${spectre ? 'Il y a un Spectre parmi eux' : 'Aucun Spectre parmi eux'}</h1>
+      ${spectre ? '' : "<p class=\"revelation-qui\">L'Instinct perd son pouvoir.</p>"}
+      ${bouton('Continuer', 'data-fin-revelation', 'discret')}
+    </main>`;
+}
+
+/** L'Oracle : le rôle du joueur qu'il a désigné. */
+function revelationOracle(id: JoueurId): string {
   const joueur = ui.etat!.joueurs.find((j) => j.id === id)!;
   const role = ROLES[joueur.role];
   return `
@@ -815,6 +909,51 @@ function ecranRevelation(id: JoueurId): string {
       <img class="revelation-carte" src="${image(joueur.role)}" alt="" ${SI_PAS_D_IMAGE}>
       <h1 class="revelation-role">${echapper(role.nom)}</h1>
       ${bouton('Continuer', 'data-fin-revelation', 'discret')}
+    </main>`;
+}
+
+/** Ce qui se passe une fois que les morts ont joué : le rôle qui devait jouer, ou la fin de la nuit. */
+function apresLesMorts(etat: EtatPartie): string {
+  const suite = etapeSuivante({ ...etat, evenementMorts: null });
+  if (suite.type === 'reveil') return `${echapper(ROLES[suite.role].nom)} joue (c'était son tour)`;
+  if (suite.type === 'resolution-nuit') return 'fin de la nuit';
+  return 'la partie reprend';
+}
+
+/**
+ * Écran « Event des morts » : les 3 pouvoirs en grand, et « Annuler » si on l'a ouvert par erreur.
+ * La nuit, les morts jouent tout de suite (avant le rôle en cours) ; le jour, en premier la nuit suivante.
+ */
+function ecranMenuMorts(): string {
+  const etat = ui.etat!;
+  const prevu = etat.evenementMorts;
+  const quand =
+    etat.phase.type === 'nuit'
+      ? `Les morts se réveillent tout de suite. Ensuite : ${apresLesMorts(etat)}.`
+      : 'Les morts se réveilleront en premier la nuit prochaine.';
+  const pouvoirs = (Object.keys(POUVOIRS_MORTS) as PouvoirMorts[])
+    .map((p) => {
+      const def = POUVOIRS_MORTS[p];
+      return bouton(
+        `<span class="icone-pouvoir">${icone(def.icone)}</span>
+         <span class="titre-pouvoir">${def.titre}</span>
+         <span class="effet-pouvoir">${def.effet}</span>`,
+        `data-pouvoir-morts="${p}" aria-pressed="${prevu === p}"`,
+        `pouvoir-morts ${prevu === p ? 'actif' : ''}`,
+      );
+    })
+    .join('');
+  // Même mise en page que la révélation de l'Oracle et de l'Instinct : plein écran, centré, bouton discret en bas.
+  return `
+    <main class="revelation menu-morts" aria-label="Event des morts">
+      <p class="revelation-qui">${quand}</p>
+      <div class="pouvoirs-morts">${pouvoirs}</div>
+      <h1 class="revelation-role">Event des morts</h1>
+      ${prevu ? `<p class="revelation-qui">Event déjà prévu : ${POUVOIRS_MORTS[prevu].titre}. Un autre choix le remplace.</p>` : ''}
+      <div class="boutons">
+        ${bouton('Annuler', 'data-fermer-menu-morts', 'discret')}
+        ${prevu ? bouton("Retirer l'event prévu", 'data-retirer-event-morts', 'discret') : ''}
+      </div>
     </main>`;
 }
 
@@ -838,10 +977,21 @@ function ecranPartie(): string {
 
   return `
     <header class="barre">
-      <span class="phase">${titrePhase(etat)}</span>
+      <span class="gauche-barre">
+        <span class="phase">${titrePhase(etat)}</span>
+        ${
+          etat.phase.type === 'nuit' || etat.phase.type === 'jour'
+            ? bouton(
+                `Event${etat.evenementMorts ? ' (prévu)' : ''}`,
+                `data-event-morts ${peutLancerEvenement(etat) ? '' : 'disabled title="Il faut au moins un mort"'}`,
+                'discret',
+              )
+            : ''
+        }
+      </span>
       <span class="actions-barre">
-        ${bouton(lesReglages().muet ? '🔇' : '🔊', `data-muet aria-label="${lesReglages().muet ? 'Remettre le son' : 'Couper le son'}"`, 'discret')}
-        ${bouton('↶ Annuler', `data-annuler ${ui.historique.length === 0 ? 'disabled' : ''}`, 'discret')}
+        ${bouton(lesReglages().muet ? icone('son-coupe') : icone('son-actif'), `data-muet aria-label="${lesReglages().muet ? 'Remettre le son' : 'Couper le son'}"`, 'discret')}
+        ${bouton(`${icone('annuler')} Annuler`, `data-annuler ${ui.historique.length === 0 ? 'disabled' : ''}`, 'discret')}
         ${etat.phase.type === 'explication' ? bouton("Passer l'explication", 'data-passer-explication', 'discret') : ''}
         ${bouton('Quitter', 'data-quitter', 'discret')}
       </span>
@@ -852,7 +1002,12 @@ function ecranPartie(): string {
       </section>
       <section class="panneau">
         ${panneau(etape, compte)}
-        ${etat.infoMJ ? `<p class="info">ℹ️ ${echapper(etat.infoMJ)}</p>` : ''}
+        ${
+          etat.evenementMorts && etat.phase.type === 'jour'
+            ? `<p class="note">${icone('bougie')} Event des morts prévu (${POUVOIRS_MORTS[etat.evenementMorts].titre}) : ils se réveilleront en premier la nuit prochaine.</p>`
+            : ''
+        }
+        ${etat.infoMJ ? `<p class="info">${icone('info')} ${echapper(etat.infoMJ)}</p>` : ''}
         ${ui.erreur ? `<p class="erreur">${echapper(ui.erreur)}</p>` : ''}
       </section>
     </main>`;
@@ -876,6 +1031,8 @@ function afficher(): void {
       ? ecranPartage(ui.partage, ui.info)
     : ui.scanner
       ? ecranScanner(ui.erreur)
+    : ui.etat && ui.menuMorts
+      ? ecranMenuMorts()
     : ui.etat && ui.revelation !== null
       ? ecranRevelation(ui.revelation)
       : ui.etat
@@ -977,6 +1134,9 @@ function valider(): void {
     case 'election-alpha':
       jouer({ type: 'elire-alpha', cible });
       return;
+    case 'reveil-morts':
+      jouer({ type: 'morts-agir', cible });
+      return;
   }
 }
 
@@ -1034,6 +1194,25 @@ function traiterClic(el: HTMLElement): void {
     if (morceau) void choisirMorceau(morceau.id).then(afficher);
     jouerEffet('ui_selection');
     return;
+  }
+
+  // Event des morts : ouvrir l'écran des 3 pouvoirs, en choisir un, ou revenir en arrière.
+  if (d.eventMorts !== undefined && ui.etat) {
+    ui.menuMorts = true;
+    ui.erreur = null;
+    return afficher();
+  }
+  if (d.fermerMenuMorts !== undefined) {
+    ui.menuMorts = false;
+    return afficher();
+  }
+  if (d.pouvoirMorts !== undefined) {
+    ui.menuMorts = false;
+    return jouer({ type: 'evenement-morts', pouvoir: d.pouvoirMorts as PouvoirMorts });
+  }
+  if (d.retirerEventMorts !== undefined) {
+    ui.menuMorts = false;
+    return jouer({ type: 'annuler-evenement-morts' });
   }
 
   // Révélation à l'Oracle : seul le bouton Continuer la ferme.
@@ -1207,6 +1386,7 @@ function traiterClic(el: HTMLElement): void {
     ui.voteAlpha = ui.voteAlpha === cible ? null : cible;
   } else if (d.quitter !== undefined) {
     if (!confirm('Abandonner la partie en cours ?')) return;
+    ui.menuMorts = false;
     ui.etat = null;
     ui.plan = null;
     ui.historique = [];

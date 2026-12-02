@@ -46,6 +46,7 @@ src/
 │   ├── ajustement.ts  modifier le plan avant de lancer : retirer / ajouter un rôle ou un siège, mélanger
 │   ├── premiere-nuit.ts  reconnaissances, modèle de l'Anathème, mentor de l'Adepte
 │   ├── nuit.ts      ordre de réveil, « si en vie » / « si occupé », rôles de nuit
+│   ├── evenement-morts.ts  bouton « Event » : les morts protègent, tuent ou mettent une voix contre un joueur
 │   ├── resolution-nuit.ts  morts de la nuit : attaque, protection, Sainte, Vipère
 │   ├── mort.ts      effets à la mort : Main Noire, Anathème, Adepte, Usurpateur, Alpha, Trinité
 │   ├── vote.ts      élection de l'Alpha, vote du village (Alpha ×2), voix par voix ou à main levée
@@ -61,6 +62,7 @@ src/
     ├── ajustement.ts  écran « Modifier la salle » (joueurs en plus ou en moins)
     ├── composants-salle.ts  compteurs de rôles et aperçu du plan, communs aux deux écrans
     ├── plans-demo.ts  plans de démonstration (en attendant les vrais)
+    ├── images.ts    illustrations des rôles et pictogrammes (icone())
     ├── sons-catalogue.ts  liste des sons (fichier, canal, description)
     ├── sons-evenements.ts quel son pour quel moment de la partie
     ├── sons.ts      lecteur Web Audio : musique, ambiances, effets, volumes
@@ -71,15 +73,18 @@ tests/
     ├── aides.ts         outils partagés (planDeTest, jouerNuit, finirNuit…)
     ├── roles.test.ts, plans.test.ts, mise-en-place.test.ts
     ├── nuit.test.ts, resolution-nuit.test.ts, mort.test.ts
-    ├── vote.test.ts, vote-main-levee.test.ts, victoire.test.ts, premiere-nuit.test.ts, trinite.test.ts
+    ├── vote.test.ts, vote-main-levee.test.ts, victoire.test.ts, sainte-et-instinct.test.ts, premiere-nuit.test.ts, trinite.test.ts
     ├── nouveaux-roles.test.ts   les 14 rôles ajoutés après la deadline
     ├── historique.test.ts   annuler la dernière action
+    ├── evenement-morts.test.ts   bouton « Event » des morts
     ├── plans-demo.test.ts, generateur.test.ts, ajustement.test.ts
     ├── partie-complete.test.ts   ★ jalon : une partie du début à la victoire
     └── purete.test.ts   vérifie que le moteur reste pur
 └── web/             tests de l'interface sans navigateur (sons)
+tests/regles/        garde-fous des règles communes (pas d'emoji dans le front)
 scripts/sons/        montage des sons à partir de bases libres de droits → MP3
 public/              manifeste, service worker (hors ligne), icônes, sons
+public/icones/       pictogrammes libres (game-icons.net, CC BY 3.0) et leurs crédits
 asset/               planche des cartes (PDF)
 ```
 
@@ -139,7 +144,14 @@ Les 28 cartes du jeu sont codées (`src/engine/roles.ts`) :
 - **Groupes solitaires qui deviennent Pèlerins** : Trinité, Doubles.
 - **Solitaires** : Maudit, Sectaire, Envoûteur, Nécromancien (et son Revenant, créé en cours de partie).
 
+## Règles communes
+
+Ce dépôt suit le skill `regles-communes` (`.claude/skills/regles-communes/SKILL.md`) : pas d'emoji dans l'interface
+(vraies images libres dans `public/icones/`), PR rédigées en gitmoji, branches nommées `<type>/<description>`,
+aucune image ni aucun son généré.
+
 ## Branches
 
+- branches de travail : `<type>/<description>`, par ex. `feat/vote-main-levee` ;
 - `main` : le nouveau départ, repris de zéro le 20/11/2026.
 - `ancien-code` : l'ancienne version, gardée seulement comme référence.

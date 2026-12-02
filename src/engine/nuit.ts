@@ -65,6 +65,25 @@ export function acteurs(etat: EtatPartie, role: RoleId, numero: number): JoueurI
     .map((j) => j.id);
 }
 
+/**
+ * Victime que la Sainte peut sauver cette nuit, ou null.
+ * Pas de potion gâchée : une victime protégée par le Protecteur ne mourra pas,
+ * et l'Augure vue par les Spectres mourra quoi qu'il arrive (rien ne la sauve).
+ * La victime transformée par l'Originel n'est plus une victime (victimeSpectres vaut alors null).
+ */
+export function victimeASauver(etat: EtatPartie): JoueurId | null {
+  const id = etat.victimeSpectres;
+  if (id === null) return null;
+  const victime = etat.joueurs.find((j) => j.id === id);
+  if (!victime || !victime.vivant || victime.statuts.protege || etat.augureVue === id) return null;
+  return id;
+}
+
+/** L'Instinct a-t-il désigné au moins un Spectre (camp des Spectres, Originel et transformés compris) ? */
+export function spectreParmi(etat: EtatPartie, cibles: JoueurId[]): boolean {
+  return cibles.some((id) => etat.joueurs.find((j) => j.id === id)?.camp === 'spectres');
+}
+
 /** Qui le rôle a le droit de viser cette nuit. */
 export function ciblesPossibles(etat: EtatPartie, role: RoleId, numero: number): JoueurId[] {
   const quiAgit = acteurs(etat, role, numero);
@@ -109,9 +128,11 @@ function ciblesDuRole(etat: EtatPartie, role: RoleId, numero: number, quiAgit: J
       const interdite = ciblePrecedente();
       return enVie.filter((j) => j.id !== interdite).map((j) => j.id);
     }
-    case 'sainte':
-      // La Sainte ne peut sauver que la victime des Spectres.
-      return etat.victimeSpectres === null ? [] : [etat.victimeSpectres];
+    case 'sainte': {
+      // La Sainte ne peut sauver que la victime des Spectres, et seulement si elle allait vraiment mourir.
+      const victime = victimeASauver(etat);
+      return victime === null ? [] : [victime];
+    }
     case 'oracle':
     case 'instinct':
     case 'vipere':
@@ -165,6 +186,9 @@ export function debutDeNuit(etat: EtatPartie, numero: number): EtatPartie {
     victimeMaudit: null,
     marque: null,
     augureVue: null,
+    // L'event des morts lancé le jour (evenementMorts) reste : les morts se réveillent en premier.
+    victimeMorts: null,
+    voixMorts: null,
     infoMJ: null,
   };
 }
@@ -216,8 +240,7 @@ export function appliquerNuit(etat: EtatPartie, phase: PhaseNuit, action: Action
         throw new Error("L'Instinct doit désigner 3 joueurs différents");
       }
       cibles.forEach(viser);
-      const trouveSpectre = cibles.some((c) => joueur(c).camp === 'spectres');
-      if (trouveSpectre) {
+      if (spectreParmi(etat, cibles)) {
         suivant.infoMJ = "L'Instinct garde son pouvoir : il y a un Spectre parmi les 3";
       } else {
         acteur.memoire.pouvoirPerdu = true;
@@ -233,7 +256,9 @@ export function appliquerNuit(etat: EtatPartie, phase: PhaseNuit, action: Action
 
     case 'sainte-sauver':
       if (!action.utiliser) break;
-      if (etat.victimeSpectres === null) throw new Error("Pas de victime à sauver cette nuit");
+      if (victimeASauver(etat) === null) {
+        throw new Error("Pas de victime à sauver cette nuit : la potion serait gâchée");
+      }
       suivant.sauveeParSainte = true;
       acteur.memoire.pouvoirUtilise = true;
       break;

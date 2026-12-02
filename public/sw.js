@@ -1,7 +1,7 @@
 // Service worker : l'appli continue de marcher sans réseau (salle sans Wi-Fi).
 // Stratégie : réseau d'abord, et on garde une copie ; sans réseau, on sert la copie.
-const CACHE = 'malediction-v6';
-// Page, icônes, blason et illustrations des cartes : tout est là dès la première visite.
+const CACHE = 'malediction-v7';
+// Page, icônes, blason, pictogrammes et illustrations des cartes : tout est là dès la première visite.
 const BASE = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './blason.webp',
   './roles/adepte.webp', './roles/alpha.webp', './roles/anatheme.webp', './roles/augure.webp',
@@ -11,6 +11,14 @@ const BASE = [
   './roles/oracle.webp', './roles/originel.webp', './roles/pelerin.webp', './roles/protecteur.webp',
   './roles/revenant.webp', './roles/sacrifie.webp', './roles/sainte.webp', './roles/sectaire.webp',
   './roles/spectre.webp', './roles/trinite.webp', './roles/usurpateur.webp', './roles/vipere.webp',
+  './icones/annuler.svg', './icones/bougie.svg', './icones/charme.svg', './icones/couronne.svg',
+  './icones/enrole.svg', './icones/fin.svg', './icones/info.svg', './icones/lune.svg',
+  './icones/main-levee.svg', './icones/marque.svg', './icones/modifier.svg', './icones/mort.svg',
+  './icones/musique.svg',
+  './icones/non.svg', './icones/occupe.svg', './icones/oui.svg', './icones/parchemin.svg',
+  './icones/protege.svg', './icones/scanner.svg', './icones/soleil.svg', './icones/son-actif.svg',
+  './icones/son-coupe.svg', './icones/sur-mesure.svg',
+  './icones/victime-morts.svg', './icones/voix-par-voix.svg',
 ];
 // Sons (public/sons, liste vérifiée par tests/web/sons-fichiers.test.ts) : la partie se joue sans réseau.
 const SONS = [

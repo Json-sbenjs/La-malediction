@@ -7,6 +7,7 @@ Le FigJam, ce document et le code (`src/engine/`) doivent dire la même chose.
 Déroulé : **mise en place → nuit d'explication → élection de l'Alpha (jour 0) → nuit 1 → jour 1 → nuit 2 → …**
 La victoire est vérifiée après chaque action du MJ qui peut tuer quelqu'un (fin de nuit, vote, effets de mort).
 À toute étape, le MJ peut **annuler sa dernière action** (bouton « Annuler », `historique.ts`) : la partie revient exactement à l'état d'avant, jusqu'à 100 actions en arrière.
+La nuit comme le jour, le bouton **« Event »** donne un pouvoir aux morts (§ 8).
 
 ## 1. Mise en place — `mise-en-place.ts`, `generateur.ts`, `ajustement.ts`
 
@@ -55,13 +56,13 @@ Un rôle sans joueur qui peut agir (mort, occupé, pouvoir perdu ou déjà utili
 | 30 | Oracle | — | voit le rôle d'un joueur |
 | 33 | Médium | au moins un mort | pointe un mort puis un vivant ; le mort mime |
 | 36 | Inquisiteur | — | marque un joueur : une voix contre lui au vote du lendemain |
-| 40 | Instinct | pouvoir pas perdu | désigne 3 joueurs : s'il n'y a aucun Spectre, il perd son pouvoir |
+| 40 | Instinct | pouvoir pas perdu | désigne 3 joueurs ; le MJ lui montre en grand un pouce levé s'il y a au moins un Spectre parmi eux, une croix sinon (il perd alors son pouvoir) |
 | 45 | Enchanteur | sort pas utilisé, veut l'utiliser | endort les Spectres (ni Spectres, ni Originel, ni Maudit cette nuit) |
 | 50 | Spectres | pas endormis | désignent une victime |
 | 52 | Originel | sort pas utilisé, il y a une victime | transforme la victime en Spectre au lieu de la tuer |
 | 55 | Maudit | nuit paire, pas endormi | peut tuer un Spectre |
 | 57 | Augure | pas occupée, Spectres pas endormis | elle a espionné pendant le réveil des Spectres ; le MJ dit si elle a été vue : si oui, elle meurt au matin, en plus de la victime, et rien ne la sauve (ni protection ni Sainte) |
-| 60 | Sainte | sort pas utilisé, il y a une victime | sauve la victime des Spectres |
+| 60 | Sainte | sort pas utilisé, il y a une victime qui va vraiment mourir | sauve la victime des Spectres. Pas de potion gâchée : une victime protégée par le Protecteur, ou l'Augure vue, ne lui est pas proposée (le MJ ne lui montre personne, la potion est gardée) |
 | 70 | Vipère | sort pas utilisé | empoisonne un joueur |
 | 80 | Sectaire | — | enrôle un joueur non enrôlé ; le MJ lui montre le Sectaire |
 | 85 | Envoûteur | — | charme 2 joueurs |
@@ -69,11 +70,14 @@ Un rôle sans joueur qui peut agir (mort, occupé, pouvoir perdu ou déjà utili
 
 Un enrôlé ne peut jamais viser le Sectaire avec son pouvoir.
 
+Après le choix de l'**Oracle** et de l'**Instinct**, l'appli affiche le résultat en plein écran pour que le MJ tourne la tablette vers le joueur : le rôle désigné pour l'Oracle, un 👍 ou une ✕ pour l'Instinct.
+
 ## 4. Fin de nuit — `resolution-nuit.ts`
 
 - La victime des Spectres meurt, sauf si elle est protégée ou sauvée par la Sainte.
 - Le Spectre visé par le Maudit meurt, sauf s'il est protégé.
 - L'empoisonné meurt (la protection ne bloque pas le poison).
+- La cible de l'event des morts « Tuer » meurt, sauf si elle est protégée (§ 8). Si les morts ont mis une « Voix contre », le MJ l'annonce.
 - L'Augure vue par les Spectres meurt (ni la protection ni la Sainte ne la sauvent).
 - La victime de l'Originel devient Spectre en secret, sauf si elle est protégée.
 - Puis : effets de mort (§ 5) et test de victoire.
@@ -97,7 +101,7 @@ Un enrôlé ne peut jamais viser le Sectaire avec son pouvoir.
 4. Discussion, puis **vote du village** : l'Alpha compte double, le joueur marqué part avec une voix, une égalité en tête n'élimine personne.
    Deux façons de saisir le vote (boutons en haut du panneau) :
    - **à main levée** (par défaut, `compterMainsLevees`) : le MJ touche un joueur et lui met directement le nombre de mains levées (boutons 0 à 10, ou − / +), puis passe au suivant.
-     L'Alpha lève la main comme les autres : le MJ indique contre qui (« 👑 L'Alpha a levé la main contre… »), ce qui ajoute 1 voix (sa voix compte double).
+     L'Alpha lève la main comme les autres : le MJ indique contre qui (« L'Alpha a levé la main contre… », avec la couronne), ce qui ajoute 1 voix (sa voix compte double).
      Il ne peut pas y avoir plus de mains que de votants (les morts comptent les jours pairs) ;
    - **voix par voix** (`compterVotes`) : le MJ touche un votant, puis le joueur qu'il vise.
    Le MJ peut aussi faire un **vote rapide** (il désigne directement l'éliminé).
@@ -113,8 +117,30 @@ Un enrôlé ne peut jamais viser le Sectaire avec son pouvoir.
 - Sinon, un camp gagne quand tous les vivants en font partie : Pèlerins, Spectres, Trinité ou Doubles encore soudées, Maudit (seul survivant), Nécromancien (seul ou avec son Revenant ; le Revenant seul ne gagne pas).
 - Tout le monde mort : personne ne gagne.
 
+## 8. Event des morts — `evenement-morts.ts`
+
+Les morts continuent de jouer : le MJ peut leur donner un pouvoir à tout moment de la nuit ou du jour.
+
+- **Bouton « Event »** : dans la barre du haut, à gauche, **juste après le titre Nuit / Jour**, dans le même style que « Annuler » et « Quitter » (sans emoji). Il reste loin de « Annuler » (à droite) pour éviter les fausses manipulations.
+  Visible la nuit et le jour (pas pendant la nuit d'explication), actif dès qu'il y a **au moins un mort**.
+- Il ouvre un écran plein avec les **3 pouvoirs en grand** :
+
+| Pouvoir | Effet |
+| --- | --- |
+| 🛡️ Protéger | un vivant est protégé cette nuit, comme par le Protecteur (attaque des Spectres, Maudit, Originel, tuer des morts ; pas le poison ni l'Augure vue). La Sainte ne gâche pas sa potion sur lui |
+| 🗡️ Tuer | un vivant meurt au matin, sauf s'il est protégé. La Sainte ne le sauve pas (elle ne sauve que la victime des Spectres). Ses effets de mort s'appliquent (§ 5) |
+| 🕯️ Voix contre | un vivant aura une voix contre lui au vote du lendemain (comme la marque de l'Inquisiteur, les deux s'ajoutent). Il le sait dès le matin : le MJ l'annonce à la fin de la nuit |
+
+- L'écran a la même mise en page que le résultat de l'Oracle et de l'Instinct (plein écran, centré). **« Annuler »** (même style que « Annuler » et « Quitter » de la barre, sans emoji) ferme l'écran sans rien changer (ouvert par erreur). Un event prévu peut aussi être **retiré** (« Retirer l'event prévu ») ou **remplacé** par un autre choix tant que les morts n'ont pas joué, et « Annuler » revient en arrière comme pour toute action.
+- **La nuit** : l'event devient **prioritaire**. Les morts se réveillent tout de suite et désignent un vivant ; puis le rôle qui devait jouer joue juste après (ou la fin de nuit si c'était la fin).
+- **Le jour** : rien ne change pendant le jour ; **les morts se réveillent en premier la nuit suivante**, avant la Courtisane.
+- Les morts ne visent que des vivants. Ils peuvent aussi « ne rien faire ».
+- Pas de limite au nombre d'events dans la partie : c'est le MJ qui décide quand il en lance un.
+
 ## Écarts encore ouverts
 
 - **FigJam à mettre à jour** (bloqué par la limite d'appels Figma du forfait Starter) : nuit d'explication rôle par rôle, ordre de la Nuit Type ci-dessus, Nécromancien confirmé (à placer après l'Envoûteur), bloc « si l'Oracle en vie » de l'Originel à renommer, Sainte qui « sauve la victime », bloc de l'Adepte (« mentor » et non « modèle »), Usurpateur avant les autres effets, successeur de l'Alpha, Sacrifié, Bourreau, vote rapide, dissolution Trinité / Doubles, Sectaire, test de victoire après la nuit, sections « architecture du code » et « planning » à jour.
+- **FigJam, aussi** : la Sainte qui n'a pas de victime à sauver si elle est protégée ou si c'est l'Augure vue (rang 60), l'écran plein de l'Instinct (rang 40).
 - **FigJam, aussi** : l'écran « Modifier la salle » avant le lancement (§ 1) et le vote à main levée (§ 6).
 - **FigJam, aussi** : la question « l'Augure a-t-elle été vue ? » (rang 57) et les morts (ils votent les jours pairs, parlent les jours impairs).
+- **FigJam, aussi** : l'event des morts (§ 8) : bouton « Event », les 3 pouvoirs, priorité la nuit, réveil en premier la nuit suivante quand il est lancé le jour.

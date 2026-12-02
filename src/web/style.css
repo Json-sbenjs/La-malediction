@@ -162,6 +162,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .bouton-fichier {
   display: inline-flex;
   align-items: center;
+  gap: 0.35em;
   font: 600 19px/1.2 var(--font-texte);
   color: var(--encre);
   background: var(--surface-haute);
@@ -191,6 +192,8 @@ button:disabled { opacity: 0.4; cursor: default; }
   z-index: 2;
 }
 .actions-barre { display: flex; gap: var(--espace-2); flex-wrap: wrap; justify-content: flex-end; }
+/* Bouton « Event » des morts : à gauche, juste après Nuit / Jour, loin de « Annuler » (à droite) pour éviter les fausses manips. */
+.gauche-barre { display: flex; align-items: center; gap: var(--espace-4); min-width: 0; }
 .phase { font: 400 24px/1.2 var(--font-onciale); letter-spacing: 0.03em; color: var(--or); }
 
 .partie {
@@ -246,6 +249,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .siege .nom { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .siege .role { color: var(--encre-douce); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .siege .badges { font-size: 14px; line-height: 1; }
+.siege .badges { display: inline-flex; gap: 2px; }
 .siege .badges:empty, .siege .nom:empty { display: none; }
 .siege .fleche, .siege .voix {
   position: absolute;
@@ -385,7 +389,7 @@ button.rond { width: 48px; padding: 0; font-size: 22px; }
 }
 .raccourci p { color: var(--encre-douce); }
 
-/* ── Révélation à l'Oracle (plein écran) ─────────── */
+/* ── Révélation à l'Oracle et à l'Instinct (plein écran) ── */
 .revelation {
   min-height: 100vh;
   display: flex;
@@ -407,6 +411,50 @@ button.rond { width: 48px; padding: 0; font-size: 22px; }
 }
 .revelation-role { font-size: clamp(40px, 7vw, 72px); line-height: 1.05; }
 .revelation .discret { margin-top: var(--espace-2); }
+/* Instinct : un grand signe lisible de loin (pouce levé = un Spectre parmi les 3, croix = aucun). */
+.revelation-signe {
+  width: min(46vh, 70vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 6px solid var(--eveil);
+  font-size: min(26vh, 40vw);
+  line-height: 1;
+  box-shadow: var(--ombre-carte);
+}
+.revelation.instinct.non .revelation-signe { border-color: var(--sang); color: var(--sang); font-weight: 700; }
+.revelation.instinct.oui .revelation-signe { color: var(--eveil); }
+.revelation-signe .icone { width: 58%; height: 58%; vertical-align: 0; }
+.revelation.instinct.oui .revelation-role { color: var(--eveil); }
+.revelation.instinct.non .revelation-role { color: var(--sang); }
+
+/* ── Event des morts : les 3 pouvoirs en grand ── */
+/* L'écran reprend la mise en page .revelation (Oracle, Instinct). */
+.pouvoirs-morts {
+  width: min(960px, 100%);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--espace-4);
+}
+button.pouvoir-morts {
+  min-height: 220px;
+  padding: var(--espace-6) var(--espace-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  background: var(--surface);
+  border-radius: var(--arrondi-panneau);
+  box-shadow: var(--ombre-carte);
+}
+.icone-pouvoir { font-size: 72px; line-height: 1; }
+.titre-pouvoir { font: 400 32px/1.1 var(--font-onciale); color: var(--or); }
+.effet-pouvoir { font-weight: 400; color: var(--encre-douce); }
+.menu-morts .boutons { justify-content: center; }
+.menu-morts .revelation-role { font-size: clamp(36px, 6vw, 56px); }
+.signe-morts { font-size: 72px; line-height: 1; text-align: center; }
 
 /* ── Nuit d'explication : un rôle à la fois ─────── */
 .progression { color: var(--encre-douce); font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -485,3 +533,22 @@ button.rond { width: 48px; padding: 0; font-size: 22px; }
 .mains .compteur strong { font-size: 30px; min-width: 3ch; }
 /* Un nombre de mains d'un seul toucher : boutons carrés, assez grands pour le doigt. */
 .nombres button { min-width: 48px; padding: 0 var(--espace-2); font-variant-numeric: tabular-nums; }
+
+/* ─── Pictogrammes ─────────────────────────────────────────────────────
+   Vraies images libres (public/icones, game-icons.net, CC BY 3.0) : pas d'emoji dans l'interface.
+   Le SVG sert de masque : l'icône prend la couleur du texte, en Nuit comme en Jour. */
+.icone {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  flex: none;
+  background-color: currentColor;
+  /* L'image du masque est posée par icone() (src/web/images.ts). */
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
