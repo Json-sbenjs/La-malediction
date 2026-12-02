@@ -29,9 +29,6 @@ Récupérées via le paquet npm `@iconify-json/game-icons` (v1.2.4), sans modifi
 | `non.svg` | cross-mark | Instinct : aucun Spectre |
 | `annuler.svg` | anticlockwise-rotation | annuler la dernière action |
 | `info.svg` | info | info secrète du MJ |
-| `son-actif.svg` | speaker | son allumé (bouton pour couper le son) |
-| `son-coupe.svg` | speaker-off | son coupé (bouton pour remettre le son) |
-| `musique.svg` | lyre | choisir sa musique de fond |
 
 Pour ajouter un pictogramme : choisir une icône sur game-icons.net, copier son SVG ici
 (nom en français), l'ajouter au type `NomIcone` (`src/web/images.ts`), au cache de
