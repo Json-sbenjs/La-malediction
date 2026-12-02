@@ -12,7 +12,7 @@ export type NomIcone =
   | 'couronne' | 'protege' | 'occupe' | 'marque' | 'enrole' | 'charme' | 'mort' | 'victime-morts'
   | 'bougie' | 'parchemin' | 'lune' | 'soleil' | 'fin'
   | 'main-levee' | 'voix-par-voix' | 'modifier' | 'sur-mesure' | 'scanner'
-  | 'oui' | 'non' | 'annuler' | 'info' | 'son-actif' | 'son-coupe' | 'musique';
+  | 'oui' | 'non' | 'annuler' | 'info';
 
 /**
  * Une icône teintée par la couleur du texte (masque CSS, classe `.icone`).
