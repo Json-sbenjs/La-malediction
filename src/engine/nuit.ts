@@ -186,6 +186,9 @@ export function debutDeNuit(etat: EtatPartie, numero: number): EtatPartie {
     victimeMaudit: null,
     marque: null,
     augureVue: null,
+    // L'event des morts lancé le jour (evenementMorts) reste : les morts se réveillent en premier.
+    victimeMorts: null,
+    voixMorts: null,
     infoMJ: null,
   };
 }

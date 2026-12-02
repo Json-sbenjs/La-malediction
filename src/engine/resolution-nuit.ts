@@ -1,4 +1,5 @@
-// Résolution de la nuit : attaque des Spectres, protection, Sainte, Vipère, Maudit, Augure vue, Originel.
+// Résolution de la nuit : attaque des Spectres, protection, Sainte, Vipère, Maudit, Augure vue, Originel,
+// event des morts (tuer, voix contre un joueur).
 import { tuer } from './mort';
 import { nomJoueur, trouverJoueur } from './outils';
 import type { EtatPartie, JoueurId } from './types';
@@ -18,6 +19,13 @@ export function mortsDeLaNuit(etat: EtatPartie): JoueurId[] {
   if (proie !== null && !morts.includes(proie)) {
     const j = trouverJoueur(etat, proie);
     if (j.vivant && !j.statuts.protege) morts.push(proie);
+  }
+
+  // Event des morts : leur victime meurt, sauf si elle est protégée (la Sainte ne sauve que la victime des Spectres).
+  const cibleMorts = etat.victimeMorts ?? null;
+  if (cibleMorts !== null && !morts.includes(cibleMorts)) {
+    const j = trouverJoueur(etat, cibleMorts);
+    if (j.vivant && !j.statuts.protege) morts.push(cibleMorts);
   }
 
   // L'Augure vue par les Spectres meurt, quoi qu'il arrive (ni protection ni Sainte).
@@ -58,6 +66,11 @@ export function resoudreNuit(etat: EtatPartie, numero: number): EtatPartie {
       : `Morts de la nuit : ${morts.map((id) => nomJoueur(trouverJoueur(suivant, id))).join(', ')}`;
   if (infecte !== null) {
     suivant.infoMJ += `. En secret : ${nomJoueur(trouverJoueur(suivant, infecte))} est devenu Spectre`;
+  }
+  // Event des morts : le joueur visé apprend dès le matin qu'il a une voix contre lui.
+  const voix = suivant.voixMorts ?? null;
+  if (voix !== null && trouverJoueur(suivant, voix).vivant) {
+    suivant.infoMJ += `. À annoncer : les morts mettent une voix contre ${nomJoueur(trouverJoueur(suivant, voix))} au vote`;
   }
   return suivant;
 }

@@ -169,6 +169,9 @@ button:disabled { opacity: 0.4; cursor: default; }
   z-index: 2;
 }
 .actions-barre { display: flex; gap: var(--espace-2); flex-wrap: wrap; justify-content: flex-end; }
+/* Bouton « Event » des morts : tout à gauche, loin de « Annuler » (à droite) pour éviter les fausses manips. */
+.gauche-barre { display: flex; align-items: center; gap: var(--espace-4); min-width: 0; }
+button.bouton-morts { border-color: var(--filet); color: var(--encre); padding: 0 var(--espace-4); }
 .phase { font: 400 24px/1.2 var(--font-onciale); letter-spacing: 0.03em; color: var(--or); }
 
 .partie {
@@ -400,6 +403,42 @@ button.rond { width: 48px; padding: 0; font-size: 22px; }
 .revelation.instinct.non .revelation-signe { border-color: var(--sang); color: var(--sang); font-weight: 700; }
 .revelation.instinct.oui .revelation-role { color: var(--eveil); }
 .revelation.instinct.non .revelation-role { color: var(--sang); }
+
+/* ── Event des morts : les 3 pouvoirs en grand ── */
+.menu-morts {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-4);
+  padding: var(--espace-6) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-6) max(var(--espace-4), env(safe-area-inset-left));
+  text-align: center;
+}
+.menu-morts h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; }
+.pouvoirs-morts {
+  width: min(960px, 100%);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--espace-4);
+}
+button.pouvoir-morts {
+  min-height: 220px;
+  padding: var(--espace-6) var(--espace-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  background: var(--surface);
+  border-radius: var(--arrondi-panneau);
+  box-shadow: var(--ombre-carte);
+}
+.icone-pouvoir { font-size: 72px; line-height: 1; }
+.titre-pouvoir { font: 400 32px/1.1 var(--font-onciale); color: var(--or); }
+.effet-pouvoir { font-weight: 400; color: var(--encre-douce); }
+.menu-morts .boutons { justify-content: center; }
+.signe-morts { font-size: 72px; line-height: 1; text-align: center; }
 
 /* ── Nuit d'explication : un rôle à la fois ─────── */
 .progression { color: var(--encre-douce); font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }

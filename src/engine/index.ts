@@ -1,4 +1,5 @@
 // Porte d'entrée du moteur : l'interface (tablette ou terminal) n'utilise que ce fichier.
+import { appliquerMorts, changerEvenement, etapeMorts, mortsAuReveil } from './evenement-morts';
 import { creerPartie as creer } from './mise-en-place';
 import { appliquerDecision, etapeDecision } from './mort';
 import { appliquerNuit, etapeNuit } from './nuit';
@@ -15,6 +16,7 @@ export { ROLES, getRole } from './roles';
 export { choisirPlan, nombresDeJoueurs, sallesDisponibles } from './mise-en-place';
 export { nomJoueur } from './outils';
 export { spectreParmi, victimeASauver } from './nuit';
+export { peutLancerEvenement } from './evenement-morts';
 export { compterMainsLevees, compterVotes, mortsVotent, votantsDuJour, type ResultatVote } from './vote';
 
 /** Crée une partie à partir d'un plan (prénoms facultatifs, dans l'ordre des sièges). */
@@ -22,11 +24,15 @@ export function creerPartie(plan: Plan, prenoms?: (string | null)[]): EtatPartie
   return creer(plan, prenoms);
 }
 
-/** Ce que le MJ doit faire maintenant. Les décisions liées à une mort passent avant tout. */
+/**
+ * Ce que le MJ doit faire maintenant. Les décisions liées à une mort passent avant tout,
+ * puis, la nuit, l'event des morts (prioritaire : le rôle qui devait jouer joue juste après).
+ */
 export function etapeSuivante(etat: EtatPartie): Etape {
   const phase = etat.phase;
   if (phase.type === 'fin') return { type: 'fin', gagnants: phase.gagnants };
   if (etat.decisions.length > 0) return etapeDecision(etat, etat.decisions[0]);
+  if (mortsAuReveil(etat)) return etapeMorts(etat, etat.evenementMorts!);
   switch (phase.type) {
     case 'explication':
       // Une explication finie passe tout de suite au jour 0 ou à la nuit 1 : jamais null ici.
@@ -44,7 +50,11 @@ export function appliquer(etat: EtatPartie, action: Action): EtatPartie {
   if (phase.type === 'fin') throw new Error('La partie est terminée');
 
   let suivant: EtatPartie;
-  if (etat.decisions.length > 0) suivant = appliquerDecision(etat, action);
+  // Le bouton « Event » marche à tout moment de la nuit ou du jour, sans changer l'étape en cours.
+  if (action.type === 'evenement-morts' || action.type === 'annuler-evenement-morts') {
+    suivant = changerEvenement(etat, action);
+  } else if (etat.decisions.length > 0) suivant = appliquerDecision(etat, action);
+  else if (mortsAuReveil(etat)) suivant = appliquerMorts(etat, action);
   else if (phase.type === 'explication') suivant = appliquerExplication(etat, phase, action);
   else if (phase.type === 'nuit') suivant = appliquerNuit(etat, phase, action);
   else suivant = appliquerJour(etat, phase, action);
