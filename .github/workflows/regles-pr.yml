@@ -1,0 +1,29 @@
+# Vérifie les règles communes sur chaque PR (skill « regles-communes ») :
+# - la branche porte le nom de ce qu'elle fait : <type>/<description-en-tirets> ;
+# - le titre de la PR commence par un gitmoji.
+name: Règles des PR
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Nom de branche
+        env:
+          BRANCHE: ${{ github.head_ref }}
+        run: |
+          if [[ ! "$BRANCHE" =~ ^(feat|fix|refactor|docs|test|style|perf|ci|chore)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+            echo "::error::Branche « $BRANCHE » : le nom doit dire ce qu'elle fait, au format <type>/<description> (ex. feat/vote-main-levee)."
+            exit 1
+          fi
+      - name: Titre en gitmoji
+        env:
+          TITRE: ${{ github.event.pull_request.title }}
+        run: |
+          node -e 'const t = process.env.TITRE; if (!/^\p{Extended_Pictographic}/u.test(t)) { console.log(`::error::Titre « ${t} » : il doit commencer par un gitmoji (ex. « ✨ Vote à main levée »).`); process.exit(1); }'

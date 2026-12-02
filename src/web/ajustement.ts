@@ -20,6 +20,7 @@ import {
   type RoleId,
 } from '../engine';
 import { ORDRE_ROLES, apercuSalle, bouton, echapper, ligneRole } from './composants-salle';
+import { icone } from './images';
 
 export interface EtatAjustement {
   /** Salle de base, telle qu'elle était avant toute modification (elle sera remplacée à la validation). */
@@ -72,7 +73,7 @@ export function ecranAjustement(a: EtatAjustement): string {
 
   return `
     <header class="barre">
-      <span class="phase">✏️ Modifier la salle</span>
+      <span class="phase">${icone('modifier')} Modifier la salle</span>
       ${bouton('Annuler', 'data-aj-fermer', 'discret')}
     </header>
     <main class="generateur">

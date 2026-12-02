@@ -99,7 +99,7 @@ Après le choix de l'**Oracle** et de l'**Instinct**, l'appli affiche le résult
 4. Discussion, puis **vote du village** : l'Alpha compte double, le joueur marqué part avec une voix, une égalité en tête n'élimine personne.
    Deux façons de saisir le vote (boutons en haut du panneau) :
    - **à main levée** (par défaut, `compterMainsLevees`) : le MJ touche un joueur et lui met directement le nombre de mains levées (boutons 0 à 10, ou − / +), puis passe au suivant.
-     L'Alpha lève la main comme les autres : le MJ indique contre qui (« 👑 L'Alpha a levé la main contre… »), ce qui ajoute 1 voix (sa voix compte double).
+     L'Alpha lève la main comme les autres : le MJ indique contre qui (« L'Alpha a levé la main contre… », avec la couronne), ce qui ajoute 1 voix (sa voix compte double).
      Il ne peut pas y avoir plus de mains que de votants (les morts comptent les jours pairs) ;
    - **voix par voix** (`compterVotes`) : le MJ touche un votant, puis le joueur qu'il vise.
    Le MJ peut aussi faire un **vote rapide** (il désigne directement l'éliminé).
