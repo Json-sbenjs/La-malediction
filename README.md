@@ -45,6 +45,7 @@ src/
 │   ├── ajustement.ts  modifier le plan avant de lancer : retirer / ajouter un rôle ou un siège, mélanger
 │   ├── premiere-nuit.ts  reconnaissances, modèle de l'Anathème, mentor de l'Adepte
 │   ├── nuit.ts      ordre de réveil, « si en vie » / « si occupé », rôles de nuit
+│   ├── evenement-morts.ts  bouton « Event » : les morts protègent, tuent ou mettent une voix contre un joueur
 │   ├── resolution-nuit.ts  morts de la nuit : attaque, protection, Sainte, Vipère
 │   ├── mort.ts      effets à la mort : Main Noire, Anathème, Adepte, Usurpateur, Alpha, Trinité
 │   ├── vote.ts      élection de l'Alpha, vote du village (Alpha ×2), voix par voix ou à main levée
@@ -69,6 +70,7 @@ tests/
     ├── vote.test.ts, vote-main-levee.test.ts, victoire.test.ts, sainte-et-instinct.test.ts, premiere-nuit.test.ts, trinite.test.ts
     ├── nouveaux-roles.test.ts   les 14 rôles ajoutés après la deadline
     ├── historique.test.ts   annuler la dernière action
+    ├── evenement-morts.test.ts   bouton « Event » des morts
     ├── plans-demo.test.ts, generateur.test.ts, ajustement.test.ts
     ├── partie-complete.test.ts   ★ jalon : une partie du début à la victoire
     └── purete.test.ts   vérifie que le moteur reste pur

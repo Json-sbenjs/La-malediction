@@ -1,5 +1,5 @@
 // Le jour : élection de l'Alpha si besoin, puis vote du village
-// (Alpha ×2, marque de l'Inquisiteur, morts qui votent les jours pairs, Sacrifié, second vote du Bourreau).
+// (Alpha ×2, marque de l'Inquisiteur, voix des morts, morts qui votent les jours pairs, Sacrifié, second vote du Bourreau).
 import { sauterBourreauMort, tuer } from './mort';
 import { debutDeNuit } from './nuit';
 import { nomJoueur, trouverJoueur, verifierCible, vivants } from './outils';
@@ -41,6 +41,18 @@ export function etapeJour(etat: EtatPartie, phase: PhaseJour): Etape {
   return { type: 'vote', numero: phase.numero, votants: votantsDuJour(etat), ciblesPossibles: ids, alpha };
 }
 
+/**
+ * Voix déjà posées avant le vote : la marque de l'Inquisiteur et la voix des morts (event des morts),
+ * une voix chacune. Elles s'ajoutent si elles visent le même joueur.
+ */
+function voixDeDepart(etat: EtatPartie, ids: JoueurId[]): Record<JoueurId, number> {
+  const compte: Record<JoueurId, number> = {};
+  for (const id of [etat.marque, etat.voixMorts ?? null]) {
+    if (id !== null && ids.includes(id)) compte[id] = (compte[id] ?? 0) + 1;
+  }
+  return compte;
+}
+
 export interface ResultatVote {
   /** Nombre de voix par joueur visé. */
   compte: Record<JoueurId, number>;
@@ -50,7 +62,8 @@ export interface ResultatVote {
 
 /**
  * Compte les voix : `votes[votant] = cible` (null = abstention).
- * La voix de l'Alpha compte double. Le joueur marqué par l'Inquisiteur part avec une voix.
+ * La voix de l'Alpha compte double. Le joueur marqué par l'Inquisiteur part avec une voix,
+ * celui visé par la voix des morts aussi.
  * Les jours pairs, les morts votent aussi (1 voix chacun).
  * Égalité en tête → personne n'est éliminé.
  */
@@ -58,8 +71,7 @@ export function compterVotes(etat: EtatPartie, votes: Record<JoueurId, JoueurId 
   const ids = vivants(etat).map((j) => j.id);
   const votants = votantsDuJour(etat);
   const alpha = alphaVivant(etat);
-  const compte: Record<JoueurId, number> = {};
-  if (etat.marque !== null && ids.includes(etat.marque)) compte[etat.marque] = 1;
+  const compte = voixDeDepart(etat, ids);
 
   for (const [cle, cible] of Object.entries(votes)) {
     const votant = Number(cle);
@@ -92,8 +104,7 @@ export function compterMainsLevees(
 ): ResultatVote {
   const ids = vivants(etat).map((j) => j.id);
   const votants = votantsDuJour(etat);
-  const compte: Record<JoueurId, number> = {};
-  if (etat.marque !== null && ids.includes(etat.marque)) compte[etat.marque] = 1;
+  const compte = voixDeDepart(etat, ids);
 
   let total = 0;
   for (const [cle, nombre] of Object.entries(mains)) {
@@ -160,7 +171,9 @@ export function appliquerJour(etat: EtatPartie, phase: PhaseJour, action: Action
   }
 
   let suivant: EtatPartie = structuredClone(etat);
-  suivant.marque = null; // la marque ne vaut que pour le premier vote
+  // La marque et la voix des morts ne valent que pour le premier vote.
+  suivant.marque = null;
+  suivant.voixMorts = null;
   suivant.infoMJ =
     elimine === null
       ? "Personne n'est éliminé par le vote"

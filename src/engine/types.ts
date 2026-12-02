@@ -95,6 +95,14 @@ export interface Joueur {
 }
 
 /**
+ * Pouvoir que le MJ donne aux morts avec le bouton « Event » (nuit ou jour) :
+ * - proteger : un joueur est protégé cette nuit (comme par le Protecteur) ;
+ * - tuer : un joueur meurt au matin (sauf s'il est protégé) ;
+ * - voix : une voix contre un joueur au vote du lendemain, annoncée au matin.
+ */
+export type PouvoirMorts = 'proteger' | 'tuer' | 'voix';
+
+/**
  * Où en est la partie. Union discriminée sur `type`.
  * Déroulé : nuit d'explication → jour 0 (élection de l'Alpha) → nuit 1 → jour 1 → nuit 2…
  * `etape` = position dans l'ordre de réveil (voir premiere-nuit.ts et nuit.ts).
@@ -144,6 +152,15 @@ export interface EtatPartie {
   marque: JoueurId | null;
   /** L'Augure vue par les Spectres cette nuit : elle meurt au matin, rien ne la sauve. */
   augureVue: JoueurId | null;
+  /**
+   * Event des morts en attente (bouton « Event ») : les morts se réveillent avant le prochain rôle de la nuit,
+   * ou en premier la nuit suivante si l'event est lancé le jour. null = pas d'event.
+   */
+  evenementMorts: PouvoirMorts | null;
+  /** Joueur que les morts ont choisi de tuer cette nuit (il meurt au matin, sauf s'il est protégé). */
+  victimeMorts: JoueurId | null;
+  /** Joueur contre qui les morts ont mis une voix : une voix contre lui au vote du lendemain. */
+  voixMorts: JoueurId | null;
   /** Choix en attente suite à des morts (prioritaires sur tout le reste). */
   decisions: Decision[];
   /** Info à transmettre en secret par le MJ (résultat de l'Oracle, de l'Instinct…). */
@@ -176,6 +193,11 @@ export type Etape =
       /** Joueurs qu'ils ont le droit de viser. */
       ciblesPossibles: JoueurId[];
     }
+  /**
+   * Event des morts : ils se réveillent (avant le rôle qui devait jouer) et désignent un vivant
+   * à protéger, à tuer ou contre qui mettre une voix.
+   */
+  | { type: 'reveil-morts'; pouvoir: PouvoirMorts; morts: JoueurId[]; ciblesPossibles: JoueurId[] }
   /** Fin de nuit : le MJ voit qui meurt, puis valide avec `passer`. */
   | { type: 'resolution-nuit'; numero: number; morts: JoueurId[] }
   /** Un choix lié à une mort ou au vote (Usurpateur, Main Noire, Alpha, Sacrifié, Bourreau). */
@@ -228,5 +250,12 @@ export type Action =
   | { type: 'usurpateur-remplacer'; cible: JoueurId | null }
   | { type: 'sacrifice'; accepter: boolean }
   | { type: 'second-vote'; accepter: boolean }
+  // Event des morts (bouton « Event », la nuit comme le jour)
+  /** Lancer l'event : les morts joueront tout de suite (la nuit) ou en premier la nuit suivante (le jour). */
+  | { type: 'evenement-morts'; pouvoir: PouvoirMorts }
+  /** Retirer l'event prévu (lancé par erreur), tant que les morts n'ont pas joué. */
+  | { type: 'annuler-evenement-morts' }
+  /** Les morts désignent leur cible (null = ils ne font rien). */
+  | { type: 'morts-agir'; cible: JoueurId | null }
   // Général : ne rien faire, ou valider l'étape (ex. résolution de la nuit)
   | { type: 'passer' };
