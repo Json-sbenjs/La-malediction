@@ -865,7 +865,7 @@ function apresLesMorts(etat: EtatPartie): string {
 }
 
 /**
- * Écran « Event des morts » : les 3 pouvoirs en grand, et « Revenir en arrière » si on l'a ouvert par erreur.
+ * Écran « Event des morts » : les 3 pouvoirs en grand, et « Annuler » si on l'a ouvert par erreur.
  * La nuit, les morts jouent tout de suite (avant le rôle en cours) ; le jour, en premier la nuit suivante.
  */
 function ecranMenuMorts(): string {
@@ -887,15 +887,16 @@ function ecranMenuMorts(): string {
       );
     })
     .join('');
+  // Même mise en page que la révélation de l'Oracle et de l'Instinct : plein écran, centré, bouton discret en bas.
   return `
-    <main class="menu-morts" aria-label="Event des morts">
-      <h1>Event des morts</h1>
+    <main class="revelation menu-morts" aria-label="Event des morts">
       <p class="revelation-qui">${quand}</p>
-      ${prevu ? `<p class="note">Event déjà prévu : ${POUVOIRS_MORTS[prevu].titre}. Un autre choix le remplace.</p>` : ''}
       <div class="pouvoirs-morts">${pouvoirs}</div>
+      <h1 class="revelation-role">Event des morts</h1>
+      ${prevu ? `<p class="revelation-qui">Event déjà prévu : ${POUVOIRS_MORTS[prevu].titre}. Un autre choix le remplace.</p>` : ''}
       <div class="boutons">
-        ${bouton('↩ Revenir en arrière', 'data-fermer-menu-morts', 'principal')}
-        ${prevu ? bouton("Retirer l'event prévu", 'data-retirer-event-morts') : ''}
+        ${bouton('Annuler', 'data-fermer-menu-morts', 'discret')}
+        ${prevu ? bouton("Retirer l'event prévu", 'data-retirer-event-morts', 'discret') : ''}
       </div>
     </main>`;
 }

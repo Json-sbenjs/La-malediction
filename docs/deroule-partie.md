@@ -123,7 +123,7 @@ Les morts continuent de jouer : le MJ peut leur donner un pouvoir à tout moment
 
 - **Bouton « Event »** : dans la barre du haut, à gauche, **juste après le titre Nuit / Jour**, dans le même style que « Annuler » et « Quitter » (sans emoji). Il reste loin de « Annuler » (à droite) pour éviter les fausses manipulations.
   Visible la nuit et le jour (pas pendant la nuit d'explication), actif dès qu'il y a **au moins un mort**.
-- Il ouvre un écran avec les **3 pouvoirs en grand** :
+- Il ouvre un écran plein avec les **3 pouvoirs en grand** :
 
 | Pouvoir | Effet |
 | --- | --- |
@@ -131,7 +131,7 @@ Les morts continuent de jouer : le MJ peut leur donner un pouvoir à tout moment
 | 🗡️ Tuer | un vivant meurt au matin, sauf s'il est protégé. La Sainte ne le sauve pas (elle ne sauve que la victime des Spectres). Ses effets de mort s'appliquent (§ 5) |
 | 🕯️ Voix contre | un vivant aura une voix contre lui au vote du lendemain (comme la marque de l'Inquisiteur, les deux s'ajoutent). Il le sait dès le matin : le MJ l'annonce à la fin de la nuit |
 
-- **« ↩ Revenir en arrière »** ferme l'écran sans rien changer (ouvert par erreur). Un event prévu peut aussi être **retiré** (« Retirer l'event prévu ») ou **remplacé** par un autre choix tant que les morts n'ont pas joué, et « Annuler » revient en arrière comme pour toute action.
+- L'écran a la même mise en page que le résultat de l'Oracle et de l'Instinct (plein écran, centré). **« Annuler »** (même style que « Annuler » et « Quitter » de la barre, sans emoji) ferme l'écran sans rien changer (ouvert par erreur). Un event prévu peut aussi être **retiré** (« Retirer l'event prévu ») ou **remplacé** par un autre choix tant que les morts n'ont pas joué, et « Annuler » revient en arrière comme pour toute action.
 - **La nuit** : l'event devient **prioritaire**. Les morts se réveillent tout de suite et désignent un vivant ; puis le rôle qui devait jouer joue juste après (ou la fin de nuit si c'était la fin).
 - **Le jour** : rien ne change pendant le jour ; **les morts se réveillent en premier la nuit suivante**, avant la Courtisane.
 - Les morts ne visent que des vivants. Ils peuvent aussi « ne rien faire ».
