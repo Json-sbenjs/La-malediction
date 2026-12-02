@@ -76,7 +76,7 @@ L'appli change de thème avec la phase : la **Nuit** pendant les réveils, le **
 
 Pas d'emoji dans l'appli : les pictogrammes sont de vraies images libres de droits, des icônes gravées de **game-icons.net** (CC BY 3.0), rangées dans `public/icones/` avec leurs crédits (`CREDITS.md`). Elles prennent la couleur du texte, en Nuit comme en Jour.
 
-États d'un siège : couronne (Alpha), bouclier (protégé), lune endormie (occupé), plume (marqué par l'Inquisiteur), chaînes (enrôlé par le Sectaire), notes de musique (charmé par l'Envoûteur), tête de mort (mort).
+États d'un siège : couronne (Alpha), bouclier (protégé), lune endormie (occupé), plume (marqué par l'Inquisiteur), chaînes (enrôlé par le Sectaire), notes de musique (charmé par l'Envoûteur), poignard (visé par les morts), bougie (voix des morts contre lui), tête de mort (mort).
 
 Ailleurs : parchemin (nuit d'explication), lune (nuit), soleil (jour), drapeau à damier (fin de partie), bougie (vote des morts), main ouverte et doigt pointé (modes de vote), pouce levé et croix (résultat de l'Instinct), flèche circulaire (annuler), « i » (info du MJ).
 

@@ -14,7 +14,8 @@ Récupérées via le paquet npm `@iconify-json/game-icons` (v1.2.4), sans modifi
 | `enrole.svg` | crossed-chains | enrôlé par le Sectaire |
 | `charme.svg` | musical-notes | charmé par l'Envoûteur |
 | `mort.svg` | dead-head | joueur mort |
-| `bougie.svg` | candle-light | rappel sur le vote des morts |
+| `bougie.svg` | candle-light | vote des morts, event des morts (voix contre) |
+| `victime-morts.svg` | plain-dagger | event des morts : joueur à tuer |
 | `parchemin.svg` | scroll-unfurled | nuit d'explication |
 | `lune.svg` | moon | nuit |
 | `soleil.svg` | sun | jour |

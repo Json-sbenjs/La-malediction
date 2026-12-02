@@ -1,5 +1,6 @@
 // Textes lus par le MJ, et comment chaque rôle de nuit se joue à l'écran.
-import type { Action, JoueurId, RoleId } from '../engine';
+import type { Action, JoueurId, PouvoirMorts, RoleId } from '../engine';
+import type { NomIcone } from './images';
 
 /** Ce que le MJ doit savoir de la table pour adapter la consigne. */
 export interface ContexteConsigne {
@@ -161,3 +162,26 @@ export function modeSaisie(role: RoleId, explication = false): ModeSaisie {
       return { type: 'aucune', bouton: 'Continuer' };
   }
 }
+
+/** Les 3 pouvoirs de l'event des morts : bouton de l'écran « Event », et consigne quand les morts se réveillent. */
+export const POUVOIRS_MORTS: Record<PouvoirMorts, { icone: NomIcone; titre: string; effet: string; consigne: string }> = {
+  proteger: {
+    icone: 'protege',
+    titre: 'Protéger',
+    effet: 'Un joueur est protégé cette nuit.',
+    consigne: 'Les morts se réveillent et désignent un vivant à protéger cette nuit.',
+  },
+  tuer: {
+    icone: 'victime-morts',
+    titre: 'Tuer',
+    effet: "Un joueur meurt au matin, sauf s'il est protégé.",
+    consigne: "Les morts se réveillent et désignent un vivant à tuer : il mourra au matin, sauf s'il est protégé.",
+  },
+  voix: {
+    icone: 'bougie',
+    titre: 'Voix contre',
+    effet: 'Une voix contre un joueur au vote du lendemain, annoncée au matin.',
+    consigne:
+      'Les morts se réveillent et désignent un vivant : il aura une voix contre lui au vote, et le saura dès le matin.',
+  },
+};

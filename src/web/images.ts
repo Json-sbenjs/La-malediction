@@ -9,7 +9,7 @@ export const SI_PAS_D_IMAGE = `onerror="this.onerror=null;this.src='${import.met
  * pas d'emoji dans l'interface.
  */
 export type NomIcone =
-  | 'couronne' | 'protege' | 'occupe' | 'marque' | 'enrole' | 'charme' | 'mort'
+  | 'couronne' | 'protege' | 'occupe' | 'marque' | 'enrole' | 'charme' | 'mort' | 'victime-morts'
   | 'bougie' | 'parchemin' | 'lune' | 'soleil' | 'fin'
   | 'main-levee' | 'voix-par-voix' | 'modifier' | 'sur-mesure' | 'scanner'
   | 'oui' | 'non' | 'annuler' | 'info';
