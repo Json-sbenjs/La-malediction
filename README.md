@@ -30,8 +30,18 @@ npm test
 - **En ligne** : chaque push sur `main` publie l'appli sur GitHub Pages (`.github/workflows/pages.yml`).
   À activer une fois dans GitHub : *Settings → Pages → Source : GitHub Actions*.
   Adresse : https://json-sbenjs.github.io/La-malediction/
-- **Installer** : dans Safari, *Partager → Sur l'écran d'accueil*. L'appli marche ensuite sans réseau,
+- **Installer** : ouvrir l'appli une fois avec du réseau, puis dans Safari *Partager → Sur l'écran d'accueil*.
+  L'appli marche ensuite sans réseau, dès cette première ouverture (vérifier une fois en mode avion),
   la partie en cours est gardée si on la ferme, et l'écran ne se met pas en veille pendant la partie.
+  Sans aucun réseau, on ne peut pas l'installer : il faut la télécharger au moins une fois.
+
+### Hors ligne : comment ça marche
+
+`public/sw.js` (service worker) garde sur l'appareil tous les fichiers de l'appli dès l'installation.
+À la compilation (`npm run build`), le plugin `outils/hors-ligne.ts` écrit dans `dist/sw.js` la liste
+de tous les fichiers de `dist/` (code, CSS, polices, icônes, illustrations) et un nom de cache propre à
+la version. Rien à mettre à jour à la main quand on ajoute une image : elle est reprise toute seule.
+Le test `tests/regles/hors-ligne.test.ts` compile l'appli et vérifie cette liste.
 
 ## Organisation du code
 
@@ -75,7 +85,8 @@ tests/
     ├── plans-demo.test.ts, generateur.test.ts, ajustement.test.ts
     ├── partie-complete.test.ts   ★ jalon : une partie du début à la victoire
     └── purete.test.ts   vérifie que le moteur reste pur
-tests/regles/        garde-fous des règles communes (pas d'emoji dans le front)
+tests/regles/        garde-fous : pas d'emoji dans le front, appli complète hors ligne
+outils/              outils de compilation (liste des fichiers gardés hors ligne)
 public/              manifeste, service worker (hors ligne), icônes
 public/icones/       pictogrammes libres (game-icons.net, CC BY 3.0) et leurs crédits
 asset/               planche des cartes (PDF)

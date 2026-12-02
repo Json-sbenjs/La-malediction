@@ -29,11 +29,10 @@ describe("pas d'emoji dans l'interface", () => {
 
 describe('pictogrammes rangés dans le dépôt', () => {
   const svg = readdirSync(join(RACINE, 'public/icones')).filter((f) => f.endsWith('.svg'));
-  const serviceWorker = readFileSync(join(RACINE, 'public/sw.js'), 'utf8');
   const credits = readFileSync(join(RACINE, 'public/icones/CREDITS.md'), 'utf8');
 
-  it.each(svg)('%s est gardé hors ligne (sw.js) et crédité (CREDITS.md)', (fichier) => {
-    expect(serviceWorker).toContain(`'./icones/${fichier}'`);
+  // Le cache hors ligne les reprend tout seul à la compilation (outils/hors-ligne.ts).
+  it.each(svg)('%s est crédité (CREDITS.md)', (fichier) => {
     expect(credits).toContain(`\`${fichier}\``);
   });
 });
