@@ -61,6 +61,7 @@ src/
     ├── ajustement.ts  écran « Modifier la salle » (joueurs en plus ou en moins)
     ├── composants-salle.ts  compteurs de rôles et aperçu du plan, communs aux deux écrans
     ├── plans-demo.ts  plans de démonstration (en attendant les vrais)
+    ├── images.ts    illustrations des rôles et pictogrammes (icone())
     └── style.css
 tests/
 └── engine/          tests Vitest du moteur, un fichier par module
@@ -74,7 +75,9 @@ tests/
     ├── plans-demo.test.ts, generateur.test.ts, ajustement.test.ts
     ├── partie-complete.test.ts   ★ jalon : une partie du début à la victoire
     └── purete.test.ts   vérifie que le moteur reste pur
+tests/regles/        garde-fous des règles communes (pas d'emoji dans le front)
 public/              manifeste, service worker (hors ligne), icônes
+public/icones/       pictogrammes libres (game-icons.net, CC BY 3.0) et leurs crédits
 asset/               planche des cartes (PDF)
 ```
 
@@ -126,7 +129,14 @@ Les 28 cartes du jeu sont codées (`src/engine/roles.ts`) :
 - **Groupes solitaires qui deviennent Pèlerins** : Trinité, Doubles.
 - **Solitaires** : Maudit, Sectaire, Envoûteur, Nécromancien (et son Revenant, créé en cours de partie).
 
+## Règles communes
+
+Ce dépôt suit le skill `regles-communes` (`.claude/skills/regles-communes/SKILL.md`) : pas d'emoji dans l'interface
+(vraies images libres dans `public/icones/`), PR rédigées en gitmoji, branches nommées `<type>/<description>`,
+aucune image ni aucun son généré.
+
 ## Branches
 
+- branches de travail : `<type>/<description>`, par ex. `feat/vote-main-levee` ;
 - `main` : le nouveau départ, repris de zéro le 20/11/2026.
 - `ancien-code` : l'ancienne version, gardée seulement comme référence.

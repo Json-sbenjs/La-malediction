@@ -226,6 +226,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .siege .nom { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .siege .role { color: var(--encre-douce); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .siege .badges { font-size: 14px; line-height: 1; }
+.siege .badges { display: inline-flex; gap: 2px; }
 .siege .badges:empty, .siege .nom:empty { display: none; }
 .siege .fleche, .siege .voix {
   position: absolute;
@@ -400,6 +401,8 @@ button.rond { width: 48px; padding: 0; font-size: 22px; }
   box-shadow: var(--ombre-carte);
 }
 .revelation.instinct.non .revelation-signe { border-color: var(--sang); color: var(--sang); font-weight: 700; }
+.revelation.instinct.oui .revelation-signe { color: var(--eveil); }
+.revelation-signe .icone { width: 58%; height: 58%; vertical-align: 0; }
 .revelation.instinct.oui .revelation-role { color: var(--eveil); }
 .revelation.instinct.non .revelation-role { color: var(--sang); }
 
@@ -507,3 +510,22 @@ button.pouvoir-morts {
 .mains .compteur strong { font-size: 30px; min-width: 3ch; }
 /* Un nombre de mains d'un seul toucher : boutons carrés, assez grands pour le doigt. */
 .nombres button { min-width: 48px; padding: 0 var(--espace-2); font-variant-numeric: tabular-nums; }
+
+/* ─── Pictogrammes ─────────────────────────────────────────────────────
+   Vraies images libres (public/icones, game-icons.net, CC BY 3.0) : pas d'emoji dans l'interface.
+   Le SVG sert de masque : l'icône prend la couleur du texte, en Nuit comme en Jour. */
+.icone {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  flex: none;
+  background-color: currentColor;
+  /* L'image du masque est posée par icone() (src/web/images.ts). */
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}

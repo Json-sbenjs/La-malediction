@@ -16,6 +16,7 @@ import {
   type RoleId,
 } from '../engine';
 import { ORDRE_ROLES, apercuSalle, bouton, echapper, ligneRole } from './composants-salle';
+import { icone } from './images';
 
 export interface EtatGenerateur {
   salle: string;
@@ -53,7 +54,7 @@ export function ecranGenerateur(g: EtatGenerateur): string {
 
   return `
     <header class="barre">
-      <span class="phase">🛠️ Salle sur mesure</span>
+      <span class="phase">${icone('sur-mesure')} Salle sur mesure</span>
       ${bouton('Annuler', 'data-gen-fermer', 'discret')}
     </header>
     <main class="generateur">

@@ -40,7 +40,7 @@ Deux thèmes, la **Nuit** (par défaut) et le **Jour**. La palette est la même 
 Règles :
 - **Un seul bouton `or` par panneau** : l'action principale (Valider, Le village se réveille). Les autres boutons restent en `surface-haute`.
 - **Le rouge veut dire Spectre ou mort.** Ne jamais l'utiliser pour décorer ni pour un bouton.
-- **Un siège mort** passe en niveaux de gris à 35 % d'opacité, avec 💀. Sa bordure de camp reste visible.
+- **Un siège mort** passe en niveaux de gris à 35 % d'opacité, avec le pictogramme tête de mort. Sa bordure de camp reste visible.
 - Les camps se distinguent aussi par la clarté (or clair, vert-de-gris moyen, sang plus sombre), pas seulement par la teinte.
 
 ## La typographie
@@ -74,7 +74,13 @@ L'appli change de thème avec la phase : la **Nuit** pendant les réveils, le **
 
 ## Les pictogrammes
 
-Les états d'un siège s'affichent en petits symboles : 👑 Alpha, 🛡️ protégé, 💤 occupé, 🪶 marqué par l'Inquisiteur, ⛓️ enrôlé par le Sectaire, 🎵 charmé par l'Envoûteur, 💀 mort. On les garde pour l'instant, car ils sont lisibles et sans ambiguïté. Une version gravée, dans le style du blason, pourra les remplacer plus tard.
+Pas d'emoji dans l'appli : les pictogrammes sont de vraies images libres de droits, des icônes gravées de **game-icons.net** (CC BY 3.0), rangées dans `public/icones/` avec leurs crédits (`CREDITS.md`). Elles prennent la couleur du texte, en Nuit comme en Jour.
+
+États d'un siège : couronne (Alpha), bouclier (protégé), lune endormie (occupé), plume (marqué par l'Inquisiteur), chaînes (enrôlé par le Sectaire), notes de musique (charmé par l'Envoûteur), poignard (visé par les morts), bougie (voix des morts contre lui), tête de mort (mort).
+
+Ailleurs : parchemin (nuit d'explication), lune (nuit), soleil (jour), drapeau à damier (fin de partie), bougie (vote des morts), main ouverte et doigt pointé (modes de vote), pouce levé et croix (résultat de l'Instinct), flèche circulaire (annuler), « i » (info du MJ).
+
+On n'en dessine pas et on n'en génère pas : pour un nouveau pictogramme, on importe une icône libre (voir `public/icones/CREDITS.md`).
 
 ## La voix
 

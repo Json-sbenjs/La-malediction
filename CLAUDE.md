@@ -32,7 +32,18 @@ https://www.figma.com/board/xRPHkwHb3IT2knM3Vhf3ff
 5. Lancer les tests et le typage avant de commiter.
 6. Message de commit clair, en français, qui dit **quoi** et **pourquoi**.
 
+## Règles communes (obligatoires)
+
+Le projet suit le skill **regles-communes** (`.claude/skills/regles-communes/SKILL.md`), commun à tous les projets. Le charger avant de créer une branche, d'ouvrir une PR, de toucher à l'interface ou d'ajouter une image ou un son. En bref :
+
+- **Pas d'emoji dans le front** : uniquement de vraies images libres de droits, rangées dans le dépôt (`public/icones/`, crédits dans `CREDITS.md`). Fonction `icone()` de `src/web/images.ts`. Le test `tests/regles/sans-emoji.test.ts` le vérifie.
+- **PR en gitmoji** : titre `<gitmoji> Phrase en français`, corps selon `.github/pull_request_template.md`.
+- **Branche = ce qu'elle fait** : `<type>/<description>` (ex. `feat/vote-main-levee`). Le workflow `regles-pr.yml` vérifie le nom de branche et le titre de PR.
+- **Aucune image ni aucun son généré** : on les importe, par un lien ou dans le dépôt, avec leurs crédits.
+
 ## Branches
+
+- Chaque branche de travail porte le nom de ce qu'elle fait : `<type>/<description>` (voir « Règles communes »).
 
 - `main` : le nouveau départ, repris de zéro le 20/11/2026.
 - `ancien-code` : l'ancienne version. Elle sert **de référence** (comparer, retrouver une idée), pas de base de travail.
