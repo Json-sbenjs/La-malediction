@@ -2,6 +2,7 @@
 // l'appli tire les rôles sur les sièges, il peut retoucher puis enregistrer.
 import {
   FORMES,
+  MAX_COMPOSITION_CONSEILLEE,
   MIN_JOUEURS,
   ROLES,
   compositionConseillee,
@@ -39,7 +40,7 @@ export function nouveauGenerateur(): EtatGenerateur {
     salle: '',
     nbJoueurs: 10,
     forme: 'ovale',
-    composition: compositionConseillee(10),
+    composition: compositionConseillee(10) ?? {},
     plan: null,
     positions: null,
     siegeChoisi: null,
@@ -51,6 +52,7 @@ export function ecranGenerateur(g: EtatGenerateur): string {
   const total = totalComposition(g.composition);
   const juste = total === g.nbJoueurs;
   const max = maxJoueursPossible();
+  const conseilDispo = compositionConseillee(g.nbJoueurs) !== null;
 
   return `
     <header class="barre">
@@ -83,7 +85,12 @@ export function ecranGenerateur(g: EtatGenerateur): string {
           const pas = r === 'trinite' || r === 'doubles' ? ROLES[r].cartes : 1;
           return ligneRole('gen', r, n, n + pas <= ROLES[r].cartes);
         }).join('')}</ul>
-        ${bouton('Composition conseillée', 'data-gen-conseil')}
+        ${bouton('Composition conseillée', `data-gen-conseil ${conseilDispo ? '' : 'disabled'}`)}
+        ${
+          conseilDispo
+            ? ''
+            : `<p class="max">Pas encore de composition conseillée au-delà de ${MAX_COMPOSITION_CONSEILLEE} joueurs : choisis les rôles toi-même.</p>`
+        }
       </section>
 
       <section class="carte">
@@ -114,7 +121,8 @@ export function clicGenerateur(g: EtatGenerateur, d: DOMStringMap): ResultatClic
 
   if (d.genNb !== undefined) {
     g.nbJoueurs = Math.min(maxJoueursPossible(), Math.max(MIN_JOUEURS, g.nbJoueurs + Number(d.genNb)));
-    g.composition = compositionConseillee(g.nbJoueurs);
+    // Au-delà de 25, pas de composition conseillée : on garde les rôles déjà choisis, le MJ complète.
+    g.composition = compositionConseillee(g.nbJoueurs) ?? g.composition;
     g.plan = null;
     g.positions = null;
   } else if (d.genForme !== undefined) {
@@ -130,7 +138,7 @@ export function clicGenerateur(g: EtatGenerateur, d: DOMStringMap): ResultatClic
     g.composition = { ...g.composition, [role]: Math.max(0, (g.composition[role] ?? 0) - pas) };
     g.plan = null;
   } else if (d.genConseil !== undefined) {
-    g.composition = compositionConseillee(g.nbJoueurs);
+    g.composition = compositionConseillee(g.nbJoueurs) ?? g.composition;
     g.plan = null;
   } else if (d.genTirer !== undefined) {
     g.plan = tirer(g);

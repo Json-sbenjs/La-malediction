@@ -18,8 +18,9 @@ describe('validerPlan', () => {
   });
 
   it('refuse plus de cartes que la boîte', () => {
-    const plan = planDeTest([...HUIT.slice(0, 3), 'spectre', 'spectre', 'spectre', 'pelerin', 'pelerin']);
-    expect(validerPlan(plan).join()).toMatch(/Spectre/);
+    // La boîte a 6 cartes Spectre : 7 Spectres, c'est une de trop.
+    const plan = planDeTest([...Array<'spectre'>(7).fill('spectre'), 'pelerin']);
+    expect(validerPlan(plan)).toContain('Spectre : 7 sièges mais seulement 6 carte(s)');
   });
 
   it('refuse un plan sans Spectre', () => {

@@ -241,7 +241,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 /* Salles chargées : sièges plus petits.
    Serrée : le prénom remplace le nom du rôle (la vignette montre le rôle).
-   Très serrée : vignette et numéro côte à côte, une seule ligne de texte. */
+   Très serrée : vignette et numéro côte à côte, une seule ligne de texte.
+   Comble (26 joueurs et plus) : la même chose, en plus étroit, pour que les sièges ne se touchent pas. */
 .salle.dense .siege { width: clamp(60px, 9.6cqi, 84px); }
 .salle.dense .siege .num { font-size: 18px; }
 .salle.dense .siege .vignette { width: 3.4cqi; height: 3.4cqi; }
@@ -264,6 +265,27 @@ button:disabled { opacity: 0.4; cursor: default; }
 .salle.tres-dense .siege .nom, .salle.tres-dense .siege .role { grid-area: l; }
 .salle.tres-dense .siege .nom:not(:empty) + .role { display: none; }
 .salle.tres-dense .siege .badges { grid-area: b; font-size: 1em; }
+.salle.comble .siege {
+  width: 6.2cqi;
+  padding: 1px 1px 2px;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: 'v n' 'l l' 'b b';
+  justify-content: center;
+  justify-items: center;
+  align-items: center;
+  column-gap: 2px;
+  row-gap: 0;
+  /* Même exception à la charte que « très serrée » ; lignes collées pour que les sièges
+     tiennent sur les côtés du U et du rectangle, même sur le petit plan de la partie. */
+  font-size: 11px;
+  line-height: 1;
+}
+.salle.comble .siege .vignette { grid-area: v; width: 2.2cqi; height: 2.2cqi; }
+.salle.comble .siege .num { grid-area: n; font-size: 14px; }
+.salle.comble .siege .nom, .salle.comble .siege .role { grid-area: l; }
+.salle.comble .siege .nom:not(:empty) + .role { display: none; }
+.salle.comble .siege .badges { grid-area: b; font-size: 1em; }
 
 .siege.camp-pelerins { border-color: var(--or); }
 .siege.camp-spectres { border-color: var(--sang); }

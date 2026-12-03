@@ -2,7 +2,7 @@ import { ROLES } from './roles';
 import type { RoleId } from './types';
 
 export const MIN_JOUEURS = 8;
-export const MAX_JOUEURS = 25;
+export const MAX_JOUEURS = 30;
 
 /** Un siège de la salle. Le rôle est lié au siège, pas au joueur. */
 export interface Siege {

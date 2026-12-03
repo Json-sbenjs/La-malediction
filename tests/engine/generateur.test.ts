@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_COMPOSITION_CONSEILLEE,
   compositionConseillee,
   disposer,
   echangerRoles,
@@ -23,14 +24,25 @@ function graine(n: number): () => number {
 }
 
 describe('composition conseillée', () => {
-  it('de 8 à 25 joueurs', () => {
-    expect(maxJoueursPossible()).toBe(25);
-    expect(() => compositionConseillee(26)).toThrow();
+  it('on joue de 8 à 30 joueurs', () => {
+    expect(maxJoueursPossible()).toBe(30);
     expect(() => compositionConseillee(7)).toThrow();
+    expect(() => compositionConseillee(31)).toThrow();
+  });
+
+  it('une composition conseillée de 8 à 25 joueurs seulement', () => {
+    expect(MAX_COMPOSITION_CONSEILLEE).toBe(25);
+    expect(compositionConseillee(25)).not.toBeNull();
+  });
+
+  // Pas encore de composition équilibrée trouvée par simulation au-delà de 25 :
+  // le MJ compose les rôles lui-même (docs/compositions.md).
+  it.each([26, 27, 28, 29, 30])('%i joueurs : pas de composition conseillée', (nb) => {
+    expect(compositionConseillee(nb)).toBeNull();
   });
 
   it.each(Array.from({ length: 18 }, (_, i) => i + 8))('%i joueurs : bon total, cartes respectées', (nb) => {
-    const compo = compositionConseillee(nb);
+    const compo = compositionConseillee(nb)!;
     expect(totalComposition(compo)).toBe(nb);
     for (const [role, n] of Object.entries(compo) as [RoleId, number][]) {
       expect(n).toBeLessThanOrEqual(ROLES[role].cartes);
@@ -42,13 +54,13 @@ describe('composition conseillée', () => {
   });
 
   it('8 joueurs : 2 Spectres, Oracle, Protecteur, Sainte, Vipère, Main Noire, 1 Pèlerin', () => {
-    expect(compositionConseillee(8)).toEqual({
+    expect(compositionConseillee(8)!).toEqual({
       spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 1,
     });
   });
 
   it.each(Array.from({ length: 18 }, (_, i) => i + 8))('%i joueurs : débutants, pas de camp solo ni de rôle à bascule', (nb) => {
-    const compo = compositionConseillee(nb);
+    const compo = compositionConseillee(nb)!;
     for (const role of ['trinite', 'doubles', 'sectaire', 'envouteur', 'necromancien', 'maudit', 'anatheme', 'adepte'] as RoleId[]) {
       expect(compo[role]).toBeUndefined();
     }
@@ -57,9 +69,9 @@ describe('composition conseillée', () => {
   });
 
   it('le résultat est une copie : le modifier ne change pas la composition suivante', () => {
-    const compo = compositionConseillee(12);
+    const compo = compositionConseillee(12)!;
     compo.spectre = 4;
-    expect(compositionConseillee(12).spectre).toBe(2);
+    expect(compositionConseillee(12)!.spectre).toBe(2);
   });
 });
 
@@ -81,7 +93,7 @@ describe('disposition', () => {
 
 describe('genererPlan', () => {
   it('crée un plan valide avec les bons rôles', () => {
-    const composition = compositionConseillee(12);
+    const composition = compositionConseillee(12)!;
     const plan = genererPlan({ salle: 'Grenier', forme: 'u', composition, alea: graine(1) });
     expect(plan.id).toBe('Grenier-12');
     expect(plan.nbJoueurs).toBe(12);
@@ -92,7 +104,7 @@ describe('genererPlan', () => {
   });
 
   it('le tirage dépend du hasard, mais est reproductible', () => {
-    const options = { salle: 'A', forme: 'ovale' as const, composition: compositionConseillee(15) };
+    const options = { salle: 'A', forme: 'ovale' as const, composition: compositionConseillee(15)! };
     const roles = (g: number) => genererPlan({ ...options, alea: graine(g) }).sieges.map((s) => s.role);
     expect(roles(1)).toEqual(roles(1));
     expect(roles(1)).not.toEqual(roles(2));
@@ -102,11 +114,11 @@ describe('genererPlan', () => {
     expect(() => genererPlan({ salle: 'A', forme: 'ovale', composition: { pelerin: 6, oracle: 1, sainte: 1 } })).toThrow(
       /Spectre/,
     );
-    expect(() => genererPlan({ salle: ' ', forme: 'ovale', composition: compositionConseillee(8) })).toThrow(/nom/);
+    expect(() => genererPlan({ salle: ' ', forme: 'ovale', composition: compositionConseillee(8)! })).toThrow(/nom/);
   });
 
   it('on peut échanger deux rôles à la main', () => {
-    const plan = genererPlan({ salle: 'A', forme: 'ovale', composition: compositionConseillee(8), alea: graine(3) });
+    const plan = genererPlan({ salle: 'A', forme: 'ovale', composition: compositionConseillee(8)!, alea: graine(3) });
     const [a, b] = [plan.sieges[0].role, plan.sieges[1].role];
     const modifie = echangerRoles(plan, 1, 2);
     expect([modifie.sieges[0].role, modifie.sieges[1].role]).toEqual([b, a]);

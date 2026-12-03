@@ -126,7 +126,9 @@ export function equilibreSpectres(plan: Plan): { actuels: number; conseilles: nu
   const compte = compterRoles(plan);
   const actuels = (compte.spectre ?? 0) + (compte.originel ?? 0);
   try {
-    return { actuels, conseilles: compositionConseillee(plan.nbJoueurs).spectre ?? 0 };
+    const compo = compositionConseillee(plan.nbJoueurs);
+    // null : pas de composition conseillée à ce nombre de joueurs (de 26 à 30).
+    return { actuels, conseilles: compo ? (compo.spectre ?? 0) : null };
   } catch {
     return { actuels, conseilles: null }; // nombre de joueurs hors des limites
   }
