@@ -5,7 +5,7 @@ Une **salle** est un plan préparé à l'avance : un nom, un nombre de joueurs, 
 ## Créer une salle (écran « Salle sur mesure »)
 
 1. Nom de la salle, nombre de joueurs (8 à 25), forme : tour de table, table rectangulaire ou tables en U.
-2. Composition des rôles (conseillée au départ, modifiable).
+2. Composition des rôles (conseillée au départ, modifiable). Les compositions conseillées sont pensées pour des débutants : voir `compositions.md`.
 3. « Tirer les rôles » : les rôles sont tirés au hasard sur les sièges, disposés selon la forme.
 4. Retouches :
    - **Toucher deux sièges** échange leurs rôles.

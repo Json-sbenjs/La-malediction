@@ -14,15 +14,6 @@ export const FORMES: { id: Forme; nom: string }[] = [
   { id: 'u', nom: 'Tables en U' },
 ];
 
-/** Rôles spéciaux ajoutés dans cet ordre quand il y a de la place (la Trinité prend 3 places). */
-const PRIORITE: RoleId[] = [
-  'oracle', 'protecteur', 'sainte', 'courtisane', 'instinct', 'vipere',
-  'main-noire', 'anatheme', 'adepte', 'usurpateur', 'trinite', 'alpha',
-  // Au-delà de 24 joueurs (ou à ajouter à la main) : les autres rôles.
-  'devoue', 'inquisiteur', 'medium', 'enchanteur', 'sacrifie', 'bourreau', 'augure',
-  'doubles', 'originel', 'maudit', 'sectaire', 'envouteur', 'necromancien',
-];
-
 /** Nombre total de cartes disponibles : le plus grand plan possible avec les rôles codés. */
 export function maxJoueursPossible(): number {
   return Math.min(
@@ -37,42 +28,50 @@ export function totalComposition(compo: Composition): number {
   return Object.values(compo).reduce((total, n) => total + (n ?? 0), 0);
 }
 
+// Rôles simples d'abord (Oracle, Protecteur, Sainte, Vipère, Main Noire, Dévoué), pas de camp solo.
+const BASE_13: Composition = { oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1 };
+const GRANDE_TABLE: Composition = {
+  ...BASE_13, courtisane: 1, instinct: 1, alpha: 1, sacrifie: 1, bourreau: 1, enchanteur: 1,
+};
+
 /**
- * Composition conseillée pour un nombre de joueurs.
- * Environ 1 Spectre pour 4,5 joueurs (entre 2 et 4), un tiers de Pèlerins,
- * le reste en rôles spéciaux par ordre de priorité. Le MJ peut ensuite la modifier.
+ * Compositions conseillées pour des joueurs DÉBUTANTS, de 8 à 25 joueurs.
+ * Trouvées par simulation (bots débutants sur le vrai moteur, décembre 2026) :
+ * pour chaque taille, la composition la plus simple où le village gagne entre 45 et 55 %
+ * (validée sur 10 000 parties). Détail et méthode : docs/compositions.md.
+ */
+const COMPOSITIONS_DEBUTANTS: Record<number, Composition> = {
+  8: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 1 },
+  9: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 2 },
+  10: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, pelerin: 5 },
+  11: { spectre: 2, oracle: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 5 },
+  12: { spectre: 2, oracle: 1, protecteur: 1, vipere: 1, 'main-noire': 1, pelerin: 6 },
+  13: { spectre: 3, ...BASE_13, instinct: 1, alpha: 1, pelerin: 2 },
+  14: { spectre: 3, ...BASE_13, instinct: 1, pelerin: 4 },
+  15: { spectre: 3, ...BASE_13, pelerin: 6 },
+  16: { spectre: 3, oracle: 1, protecteur: 1, vipere: 1, 'main-noire': 1, devoue: 1, courtisane: 1, instinct: 1, pelerin: 6 },
+  17: { spectre: 4, ...BASE_13, instinct: 1, alpha: 1, pelerin: 5 },
+  18: { spectre: 4, ...BASE_13, courtisane: 1, instinct: 1, pelerin: 6 },
+  19: { spectre: 3, ...BASE_13, courtisane: 1, instinct: 1, alpha: 1, sacrifie: 1, pelerin: 6 },
+  20: { spectre: 3, ...GRANDE_TABLE, sainte: undefined, pelerin: 6 },
+  21: { spectre: 3, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, pelerin: 6 },
+  22: { spectre: 4, ...GRANDE_TABLE, pelerin: 6 },
+  23: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, pelerin: 6 },
+  24: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, pelerin: 6 },
+  25: { spectre: 4, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, augure: 1, pelerin: 6 },
+};
+
+/**
+ * Composition conseillée pour un nombre de joueurs (tableau COMPOSITIONS_DEBUTANTS).
+ * Le MJ peut ensuite la modifier.
  */
 export function compositionConseillee(nbJoueurs: number): Composition {
-  if (nbJoueurs < MIN_JOUEURS || nbJoueurs > maxJoueursPossible()) {
+  const compo = COMPOSITIONS_DEBUTANTS[nbJoueurs];
+  if (nbJoueurs < MIN_JOUEURS || nbJoueurs > maxJoueursPossible() || !compo) {
     throw new Error(`Entre ${MIN_JOUEURS} et ${maxJoueursPossible()} joueurs avec les rôles disponibles`);
   }
-  const spectres = Math.min(ROLES.spectre.cartes, Math.max(2, Math.round(nbJoueurs / 4.5)));
-  const reste = nbJoueurs - spectres;
-  const visee = Math.min(ROLES.pelerin.cartes, Math.ceil(reste * 0.35));
-
-  // On part du nombre de Pèlerins visé ; si les rôles spéciaux ne tombent pas juste
-  // (la Trinité prend 3 places d'un coup), on essaie avec moins de Pèlerins.
-  for (let pelerins = visee; pelerins >= 0; pelerins--) {
-    const compo = remplir(spectres, pelerins, reste - pelerins);
-    if (compo) return compo;
-  }
-  throw new Error('Pas assez de cartes pour ce nombre de joueurs');
-}
-
-/** Remplit `places` rôles spéciaux par priorité, complète en Pèlerins. null si impossible. */
-function remplir(spectres: number, pelerins: number, places: number): Composition | null {
-  const compo: Composition = { spectre: spectres };
-  for (const role of PRIORITE) {
-    const taille = ROLES[role].cartes; // la Trinité arrive entière (3)
-    if (taille <= places) {
-      compo[role] = taille;
-      places -= taille;
-    }
-  }
-  const total = pelerins + places;
-  if (total > ROLES.pelerin.cartes) return null;
-  if (total > 0) compo.pelerin = total;
-  return compo;
+  // Copie sans les rôles retirés (undefined) : l'appelant peut la modifier sans toucher au tableau.
+  return Object.fromEntries(Object.entries(compo).filter(([, n]) => n)) as Composition;
 }
 
 /** Points d'un chemin, en coordonnées réelles (la salle fait 4 × 3). */
