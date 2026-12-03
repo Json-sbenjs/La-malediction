@@ -1,17 +1,15 @@
 # Compositions conseillées (joueurs débutants)
 
-`compositionConseillee(n)` (`src/engine/generateur.ts`) propose une composition fixe pour chaque taille de 8 à 25 joueurs.
+`compositionConseillee(n)` (`src/engine/generateur.ts`) propose une composition fixe pour chaque taille de 8 à 30 joueurs.
 Le MJ peut toujours la modifier dans « Salle sur mesure ».
 
-**De 26 à 30 joueurs, il n'y a pas encore de composition conseillée** : `compositionConseillee(n)` renvoie `null`.
-Dans « Salle sur mesure », le bouton « Composition conseillée » est grisé ; l'appli garde les rôles déjà choisis et le MJ complète lui-même.
-Les compositions pour 26 à 30 viendront d'une nouvelle recherche par simulation : on les ajoutera au tableau `COMPOSITIONS_DEBUTANTS` et ici.
+Si une taille n'avait pas de composition dans le tableau, `compositionConseillee(n)` renverrait `null`. Dans ce cas, le bouton « Composition conseillée » serait grisé et le MJ composerait lui-même. Aujourd'hui, toutes les tailles en ont une.
 
 ## D'où viennent ces compositions
 
 Elles ont été trouvées par simulation en décembre 2026 :
 - des **bots débutants** jouent sur le vrai moteur. Ils soupçonnent ceux qui parlent peu, suivent la foule au vote et votent parfois blanc. L'Oracle ose rarement parler ;
-- environ 3 200 compositions ont été essayées ;
+- environ 3 200 compositions ont été essayées de 8 à 25 joueurs, et environ 1 000 de 26 à 30 (avec 6 Spectres et 10 Pèlerins dans la boîte) ;
 - pour chaque taille, on a gardé **la plus simple** où le village gagne **entre 45 et 55 %** ;
 - chaque composition retenue a été revalidée sur 10 000 parties avec ce moteur.
 
@@ -44,16 +42,24 @@ Avant ce changement, la formule était « 1 Spectre pour 4,5 joueurs ». Le vill
 | 23 | 4 | les mêmes que 22, avec l'Usurpateur | 6 | 49 % |
 | 24 | 4 | les mêmes que 23, avec l'Inquisiteur | 6 | 52 % |
 | 25 | 4 | les mêmes que 24, sans la Sainte, avec le Médium et l'Augure | 6 | 51 % |
+| 26 | 5 | Oracle, Protecteur, Sainte, Vipère, Main Noire, Dévoué, Courtisane, Alpha, Sacrifié, Bourreau, Enchanteur, Usurpateur | 9 | 49 % |
+| 27 | 5 | les mêmes que 26 | 10 | 53 % |
+| 28 | 5 | Oracle, Protecteur, Vipère, Main Noire, Dévoué, Instinct, Alpha, Sacrifié, Bourreau, Enchanteur, Usurpateur, Inquisiteur, Médium | 10 | 52 % |
+| 29 | 6 | les mêmes que 26, avec l'Inquisiteur | 10 | 49 % |
+| 30 | 6 | les mêmes que 29, avec le Médium | 10 | 53 % |
+
+De 26 à 30, les taux viennent d'une validation faite avec d'autres tirages que la recherche : à 27 joueurs, la recherche donnait 52 % et cette validation 53 %. L'écart entre les deux reste dans le hasard.
 
 ## Les cartes de la boîte
 
 Pour jouer jusqu'à 30, la boîte a **6 Spectres et 10 Pèlerins** (au départ 4 et 6 ; décembre 2026). Les autres rôles ont toujours le même nombre de cartes.
 Avec ces cartes, on peut aller jusqu'à 30 joueurs sans camp solo ni rôle qui change de camp (6 Spectres, 10 Pèlerins et 14 des 16 rôles simples).
-Les compositions de 8 à 25 n'ont pas changé : elles ne prennent jamais plus de 4 Spectres ni plus de 6 Pèlerins.
+Les compositions de 8 à 25 n'ont pas changé : elles ne prennent jamais plus de 4 Spectres ni plus de 6 Pèlerins. Celle de 30 joueurs prend toutes les cartes Spectre et Pèlerin.
 
 ## Limites
 
 - Ce sont des **bots**, pas des humains. Ces compositions sont un point de départ à confirmer en vraie partie.
-- À 25 joueurs, les bots se servent peu du Médium et de l'Augure. Avec des humains, le village pourrait être un peu plus fort.
+- À 25, 28 et 30 joueurs, les bots se servent peu du Médium (et de l'Augure à 25). Avec des humains, le village pourrait être un peu plus fort.
+- De 26 à 30 joueurs, une partie dure en moyenne 11 à 13 nuits chez les bots. C'est long : à surveiller en vraie partie.
 - Le nombre de Spectres ne monte pas toujours avec la taille : c'est voulu. À 19, 20 et 21 joueurs, il y a 3 Spectres, avec moins de rôles protecteurs et une Sainte en moins à 20 et 21.
 - Pour refaire la recherche, l'outil est hors du dépôt (`cockpit-lab/simulation/equilibrage/bots/chercher-compos.mjs`). Si les règles changent, il faut la relancer.
