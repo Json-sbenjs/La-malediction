@@ -41,8 +41,25 @@ describe('composition conseillée', () => {
     expect(compo.revenant).toBeUndefined();
   });
 
-  it('8 joueurs : 2 Spectres, Oracle, Protecteur, Sainte, 3 Pèlerins', () => {
-    expect(compositionConseillee(8)).toEqual({ spectre: 2, oracle: 1, protecteur: 1, sainte: 1, pelerin: 3 });
+  it('8 joueurs : 2 Spectres, Oracle, Protecteur, Sainte, Vipère, Main Noire, 1 Pèlerin', () => {
+    expect(compositionConseillee(8)).toEqual({
+      spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 1,
+    });
+  });
+
+  it.each(Array.from({ length: 18 }, (_, i) => i + 8))('%i joueurs : débutants, pas de camp solo ni de rôle à bascule', (nb) => {
+    const compo = compositionConseillee(nb);
+    for (const role of ['trinite', 'doubles', 'sectaire', 'envouteur', 'necromancien', 'maudit', 'anatheme', 'adepte'] as RoleId[]) {
+      expect(compo[role]).toBeUndefined();
+    }
+    expect(compo.oracle).toBe(1);
+    expect(Object.values(compo).every((n) => n !== undefined && n > 0)).toBe(true);
+  });
+
+  it('le résultat est une copie : le modifier ne change pas la composition suivante', () => {
+    const compo = compositionConseillee(12);
+    compo.spectre = 4;
+    expect(compositionConseillee(12).spectre).toBe(2);
   });
 });
 
