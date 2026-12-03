@@ -4,8 +4,9 @@ Une **salle** est un plan préparé à l'avance : un nom, un nombre de joueurs, 
 
 ## Créer une salle (écran « Salle sur mesure »)
 
-1. Nom de la salle, nombre de joueurs (8 à 25), forme : tour de table, table rectangulaire ou tables en U.
+1. Nom de la salle, nombre de joueurs (8 à 30), forme : tour de table, table rectangulaire ou tables en U.
 2. Composition des rôles (conseillée au départ, modifiable). Les compositions conseillées sont pensées pour des débutants : voir `compositions.md`.
+   De 26 à 30 joueurs, il n'y en a pas encore : le bouton « Composition conseillée » est grisé, l'appli garde les rôles déjà choisis et le MJ complète.
 3. « Tirer les rôles » : les rôles sont tirés au hasard sur les sièges, disposés selon la forme.
 4. Retouches :
    - **Toucher deux sièges** échange leurs rôles.
@@ -52,7 +53,7 @@ Si une salle du même nom et du même nombre de joueurs existe déjà sur la tab
 - `v` : version du format (à augmenter si on change ce contenu).
 - `s` : nom de la salle ; `r` : rôle de chaque siège dans l'ordre des numéros ; `p` : x puis y de chaque siège, en dixièmes de %.
 - À l'import, le plan est vérifié avec `validerPlan` : un lien abîmé ou une salle impossible est refusé avec un message clair.
-- À 25 joueurs, le lien fait moins de 1 000 caractères : le QR code reste lisible à l'écran.
+- À 30 joueurs, le lien fait moins de 1 000 caractères : le QR code reste lisible à l'écran.
 
 Le QR code est foncé sur clair (modules `fond` sur parchemin `encre`) pour que tous les appareils photo le lisent. La caméra demande l'autorisation de l'appareil et ne marche qu'en HTTPS (GitHub Pages) ou sur `localhost`.
 

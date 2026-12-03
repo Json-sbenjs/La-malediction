@@ -36,6 +36,7 @@ const GRANDE_TABLE: Composition = {
 
 /**
  * Compositions conseillées pour des joueurs DÉBUTANTS, de 8 à 25 joueurs.
+ * De 26 à 30 joueurs, pas encore de composition trouvée par simulation : le MJ compose lui-même.
  * Trouvées par simulation (bots débutants sur le vrai moteur, décembre 2026) :
  * pour chaque taille, la composition la plus simple où le village gagne entre 45 et 55 %
  * (validée sur 10 000 parties). Détail et méthode : docs/compositions.md.
@@ -61,15 +62,21 @@ const COMPOSITIONS_DEBUTANTS: Record<number, Composition> = {
   25: { spectre: 4, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, augure: 1, pelerin: 6 },
 };
 
+/** Plus grand nombre de joueurs qui a une composition conseillée (au-delà, le MJ compose lui-même). */
+export const MAX_COMPOSITION_CONSEILLEE = Math.max(...Object.keys(COMPOSITIONS_DEBUTANTS).map(Number));
+
 /**
  * Composition conseillée pour un nombre de joueurs (tableau COMPOSITIONS_DEBUTANTS).
  * Le MJ peut ensuite la modifier.
+ * Renvoie `null` quand il n'y en a pas encore pour ce nombre de joueurs (de 26 à 30).
+ * Lève une erreur hors des limites du jeu (moins de 8 ou plus de 30).
  */
-export function compositionConseillee(nbJoueurs: number): Composition {
-  const compo = COMPOSITIONS_DEBUTANTS[nbJoueurs];
-  if (nbJoueurs < MIN_JOUEURS || nbJoueurs > maxJoueursPossible() || !compo) {
+export function compositionConseillee(nbJoueurs: number): Composition | null {
+  if (nbJoueurs < MIN_JOUEURS || nbJoueurs > maxJoueursPossible()) {
     throw new Error(`Entre ${MIN_JOUEURS} et ${maxJoueursPossible()} joueurs avec les rôles disponibles`);
   }
+  const compo = COMPOSITIONS_DEBUTANTS[nbJoueurs];
+  if (!compo) return null;
   // Copie sans les rôles retirés (undefined) : l'appelant peut la modifier sans toucher au tableau.
   return Object.fromEntries(Object.entries(compo).filter(([, n]) => n)) as Composition;
 }

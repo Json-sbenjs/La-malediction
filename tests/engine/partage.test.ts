@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { genererPlan, compositionConseillee, deplacerSiege, type Forme } from '../../src/engine/generateur';
+import { genererPlan, compositionConseillee, deplacerSiege, type Composition, type Forme } from '../../src/engine/generateur';
 import { PARAM_PARTAGE, decoderPlan, encoderPlan } from '../../src/engine/partage';
 
 function graine(n: number): () => number {
@@ -10,12 +10,19 @@ function graine(n: number): () => number {
   };
 }
 
+// Pas de composition conseillée à 30 : une composition faite à la main, toutes cartes respectées.
+const COMPOSITION_30: Composition = {
+  spectre: 6, pelerin: 10, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1,
+  courtisane: 1, instinct: 1, alpha: 1, sacrifie: 1, bourreau: 1, enchanteur: 1, usurpateur: 1, inquisiteur: 1,
+};
+
 function salle(nb: number, nom = 'Salle des fêtes', forme: Forme = 'ovale') {
-  return genererPlan({ salle: nom, forme, composition: compositionConseillee(nb), alea: graine(nb) });
+  const composition = nb === 30 ? COMPOSITION_30 : compositionConseillee(nb)!;
+  return genererPlan({ salle: nom, forme, composition, alea: graine(nb) });
 }
 
 describe('partage d’une salle (QR code)', () => {
-  it.each([8, 16, 25])('aller-retour à %i joueurs : même plan', (nb) => {
+  it.each([8, 16, 25, 30])('aller-retour à %i joueurs : même plan', (nb) => {
     const plan = salle(nb);
     expect(decoderPlan(encoderPlan(plan))).toEqual(plan);
   });
@@ -37,11 +44,11 @@ describe('partage d’une salle (QR code)', () => {
   });
 
   it('le code ne contient que des caractères sûrs dans un lien', () => {
-    expect(encoderPlan(salle(25))).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(encoderPlan(salle(30))).toMatch(/^[A-Za-z0-9_-]+$/);
   });
 
-  it('reste assez court pour un QR code lisible, même à 25 joueurs', () => {
-    expect(encoderPlan(salle(25)).length).toBeLessThan(1000);
+  it('reste assez court pour un QR code lisible, même à 30 joueurs', () => {
+    expect(encoderPlan(salle(30)).length).toBeLessThan(1000);
   });
 
   it('refuse un code abîmé avec un message clair', () => {
@@ -86,14 +93,14 @@ describe('déplacer un siège', () => {
     const plan = deplacerSiege(salle(16), 2, { x: 5, y: 5 });
     const positions = plan.sieges.map((s) => s.position);
     const nouveau = genererPlan({
-      salle: 'Salle des fêtes', forme: 'ovale', composition: compositionConseillee(16), alea: graine(99), positions,
+      salle: 'Salle des fêtes', forme: 'ovale', composition: compositionConseillee(16)!, alea: graine(99), positions,
     });
     expect(nouveau.sieges.map((s) => s.position)).toEqual(positions);
   });
 
   it('si le nombre de sièges change, on repart de la forme', () => {
     const positions = salle(16).sieges.map((s) => s.position);
-    const nouveau = genererPlan({ salle: 'S', forme: 'ovale', composition: compositionConseillee(17), positions });
+    const nouveau = genererPlan({ salle: 'S', forme: 'ovale', composition: compositionConseillee(17)!, positions });
     expect(nouveau.sieges).toHaveLength(17);
     expect(nouveau.sieges.map((s) => s.position)).not.toEqual(positions);
   });

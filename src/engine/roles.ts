@@ -40,7 +40,7 @@ export const ROLES: Record<RoleId, RoleDef> = {
     nom: 'Spectre',
     camp: 'spectres',
     campVariable: false,
-    cartes: 4,
+    cartes: 6, // 4 à l'origine, 2 ajoutées pour jouer jusqu'à 30
     reveil: { type: 'chaque-nuit', rang: 50 },
     usageUnique: false,
     description: 'Se réveille chaque nuit avec les autres Spectres pour dévorer un Pèlerin.',
@@ -50,7 +50,7 @@ export const ROLES: Record<RoleId, RoleDef> = {
     nom: 'Pèlerin',
     camp: 'pelerins',
     campVariable: false,
-    cartes: 6,
+    cartes: 10, // 6 à l'origine, 4 ajoutées pour jouer jusqu'à 30
     reveil: { type: 'jamais' },
     usageUnique: false,
     description: 'Habitant ordinaire, sans pouvoir. Vote chaque jour pour éliminer un suspect.',

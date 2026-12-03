@@ -64,13 +64,16 @@ describe('ajuster une salle avant de lancer la partie', () => {
     expect(() => ajouterSiege(PLAN_COMPLET, 'revenant')).toThrow(/ne se pose pas/);
   });
 
-  it('pas plus de 25 joueurs', () => {
+  it('pas plus de 30 joueurs', () => {
     let plan = PLAN_COMPLET;
-    const roles = ['pelerin', 'pelerin', 'pelerin', 'spectre', 'spectre', 'augure', 'medium',
-      'inquisiteur', 'enchanteur', 'sacrifie', 'bourreau', 'devoue', 'alpha'] as const;
+    const roles = [
+      ...Array<'pelerin'>(7).fill('pelerin'), ...Array<'spectre'>(4).fill('spectre'),
+      'augure', 'medium', 'inquisiteur', 'enchanteur', 'sacrifie', 'bourreau', 'devoue',
+    ] as const;
     for (const role of roles) plan = ajouterSiege(plan, role);
-    expect(plan.nbJoueurs).toBe(25);
-    expect(() => ajouterSiege(plan, 'adepte')).toThrow(/25 joueurs au maximum/);
+    expect(plan.nbJoueurs).toBe(30);
+    expect(validerPlan(plan)).toEqual([]);
+    expect(() => ajouterSiege(plan, 'adepte')).toThrow(/30 joueurs au maximum/);
   });
 
   it('la place libre est loin des sièges existants', () => {
@@ -99,6 +102,8 @@ describe('ajuster une salle avant de lancer la partie', () => {
     expect(equilibreSpectres(PLAN_COMPLET)).toEqual({ actuels: 2, conseilles: 2 });
     // À 17, on en conseille 4 : un plan à 2 Spectres est signalé.
     expect(equilibreSpectres({ ...PLAN_COMPLET, nbJoueurs: 17 })).toEqual({ actuels: 2, conseilles: 4 });
+    // De 26 à 30, pas encore de composition conseillée : rien à comparer.
+    expect(equilibreSpectres({ ...PLAN_COMPLET, nbJoueurs: 28 })).toEqual({ actuels: 2, conseilles: null });
   });
 });
 

@@ -3,6 +3,10 @@
 `compositionConseillee(n)` (`src/engine/generateur.ts`) propose une composition fixe pour chaque taille de 8 à 25 joueurs.
 Le MJ peut toujours la modifier dans « Salle sur mesure ».
 
+**De 26 à 30 joueurs, il n'y a pas encore de composition conseillée** : `compositionConseillee(n)` renvoie `null`.
+Dans « Salle sur mesure », le bouton « Composition conseillée » est grisé ; l'appli garde les rôles déjà choisis et le MJ complète lui-même.
+Les compositions pour 26 à 30 viendront d'une nouvelle recherche par simulation : on les ajoutera au tableau `COMPOSITIONS_DEBUTANTS` et ici.
+
 ## D'où viennent ces compositions
 
 Elles ont été trouvées par simulation en décembre 2026 :
@@ -40,6 +44,12 @@ Avant ce changement, la formule était « 1 Spectre pour 4,5 joueurs ». Le vill
 | 23 | 4 | les mêmes que 22, avec l'Usurpateur | 6 | 49 % |
 | 24 | 4 | les mêmes que 23, avec l'Inquisiteur | 6 | 52 % |
 | 25 | 4 | les mêmes que 24, sans la Sainte, avec le Médium et l'Augure | 6 | 51 % |
+
+## Les cartes de la boîte
+
+Pour jouer jusqu'à 30, la boîte a **6 Spectres et 10 Pèlerins** (au départ 4 et 6 ; décembre 2026). Les autres rôles ont toujours le même nombre de cartes.
+Avec ces cartes, on peut aller jusqu'à 30 joueurs sans camp solo ni rôle qui change de camp (6 Spectres, 10 Pèlerins et 14 des 16 rôles simples).
+Les compositions de 8 à 25 n'ont pas changé : elles ne prennent jamais plus de 4 Spectres ni plus de 6 Pèlerins.
 
 ## Limites
 

@@ -69,6 +69,7 @@ export function appliquer(etat: EtatPartie, action: Action): EtatPartie {
 }
 export {
   FORMES,
+  MAX_COMPOSITION_CONSEILLEE,
   compositionConseillee,
   deplacerSiege,
   echangerRoles,

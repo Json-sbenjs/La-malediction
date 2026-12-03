@@ -15,8 +15,9 @@ describe('registre des rôles', () => {
   });
 
   it('respecte le nombre de cartes de la planche', () => {
-    expect(getRole('spectre').cartes).toBe(4);
-    expect(getRole('pelerin').cartes).toBe(6);
+    // Cartes ajoutées pour jouer jusqu'à 30 : 6 Spectres et 10 Pèlerins (avant : 4 et 6).
+    expect(getRole('spectre').cartes).toBe(6);
+    expect(getRole('pelerin').cartes).toBe(10);
     expect(getRole('trinite').cartes).toBe(3);
     expect(getRole('oracle').cartes).toBe(1);
   });

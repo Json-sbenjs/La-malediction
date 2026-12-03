@@ -1,6 +1,6 @@
 # La Malédiction — assistant du MJ
 
-La Malédiction est un loup-garou maison de 8 à 25 joueurs. Les **pèlerins** doivent démasquer et éliminer les **spectres** infiltrés parmi eux avant d'être tous maudits.
+La Malédiction est un loup-garou maison de 8 à 30 joueurs. Les **pèlerins** doivent démasquer et éliminer les **spectres** infiltrés parmi eux avant d'être tous maudits.
 
 Ce dépôt contient l'**assistant du maître du jeu** : une appli que le MJ utilise seul pour se faire guider pendant la partie (mise en place, nuits, votes, victoire). Elle doit tourner sur tablette (iPad) et sur PC.
 
@@ -135,7 +135,7 @@ Tableau des rôles repris du FigJam **malediction**. Chaque rôle est codé dans
 
 | Rôle (Loups-Garous de Thiercelieux) | Rôle (Malédiction) | Camp / Victoire | Descriptif du rôle dans la Malédiction | Cartes |
 | --- | --- | --- | --- | :---: |
-| Simple Villageois | **Pèlerin** | Pèlerins | Habitant ordinaire du village, sans pouvoir particulier. Vote chaque jour pour éliminer un suspect. | 6 |
+| Simple Villageois | **Pèlerin** | Pèlerins | Habitant ordinaire du village, sans pouvoir particulier. Vote chaque jour pour éliminer un suspect. | 10 |
 | Simple Villageois | **Le Dévoué** | Pèlerins | Pèlerin sans pouvoir, mais sa carte est révélée à tous dès le début de la partie. Tout le monde sait qu'il est innocent : il devient un point de confiance pour le village. | 1 |
 | Voyante | **L'Oracle** | Pèlerins | Chaque nuit, découvre la véritable identité d'un joueur de son choix. | 1 |
 | Sorcière | **La Sainte** | Pèlerins | Possède UNE potion de guérison (sauve la victime des Spectres). Pouvoir utilisable une seule fois dans la partie. | 1 |
@@ -154,7 +154,7 @@ Tableau des rôles repris du FigJam **malediction**. Chaque rôle est codé dans
 | — | **L'Enchanteur** | Pèlerins | Chaque nuit, le maître du jeu lui demande s'il veut activer son pouvoir. S'il accepte, les Spectres ne se réveillent pas et ne tuent personne cette nuit-là. Tous les autres pouvoirs nocturnes continuent normalement. Pouvoir utilisable UNE SEULE fois dans la partie. | 1 |
 | — | **La Courtisane** | Pèlerins | Appelée parmi les premiers chaque nuit, désigne un joueur qu'elle « occupe » : ce joueur ne se réveille pas et n'utilise pas son pouvoir cette nuit-là. Si elle occupe un Spectre, celui-ci ne participe pas à l'attaque (peut bloquer toute l'attaque s'il est seul). Interdit de désigner deux nuits de suite la même personne. Elle-même reste vulnérable, sans aucune protection. | 1 |
 | — | **Le Sacrifié** | Pèlerins | À la fin du vote du village, une fois la cible désignée, peut se manifester pour interrompre l'exécution et mourir À LA PLACE du condamné. Choix totalement libre (peut sacrifier sa vie pour n'importe qui). Au moment du sacrifice, il annonce et révèle publiquement son rôle. Pouvoir utilisable une seule fois (puisqu'il meurt). | 1 |
-| Loup-Garou | **Le Spectre** | Spectres | Se réveille chaque nuit avec les autres Spectres pour dévorer un Pèlerin. | 4 |
+| Loup-Garou | **Le Spectre** | Spectres | Se réveille chaque nuit avec les autres Spectres pour dévorer un Pèlerin. | 6 |
 | Infect Père des Loups | **L'Originel** | Spectres | Une fois par partie, peut transformer un Pèlerin (la victime des Spectres cette nuit-là) en nouveau Spectre au lieu de le tuer. | 1 |
 | Loup-Garou Blanc | **Le Maudit** | Solitaire | Toutes les deux nuits, peut éliminer un autre Spectre. Doit être le SEUL Spectre survivant à la fin pour gagner. | 1 |
 | Enfant Sauvage | **L'Anathème** | Variable | Choisit un modèle au début de la partie. Si le modèle meurt, il bascule dans le camp des Spectres. Sinon, il joue avec les Pèlerins. | 1 |

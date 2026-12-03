@@ -2,7 +2,7 @@
 
 ## Le projet
 
-La Malédiction est un loup-garou maison de 8 à 25 joueurs. Les **pèlerins** doivent démasquer et éliminer les **spectres** infiltrés parmi eux avant d'être tous maudits.
+La Malédiction est un loup-garou maison de 8 à 30 joueurs. Les **pèlerins** doivent démasquer et éliminer les **spectres** infiltrés parmi eux avant d'être tous maudits.
 
 Ce dépôt contient l'**assistant du maître du jeu (MJ)** : une appli utilisée par le MJ seul, qui le guide pendant la partie (distribution des rôles, déroulé nuit/jour, votes, historique). Elle doit marcher sur tablette (iPad) et sur PC. Le terminal sert aux tests.
 
