@@ -28,15 +28,15 @@ export function totalComposition(compo: Composition): number {
   return Object.values(compo).reduce((total, n) => total + (n ?? 0), 0);
 }
 
-// Rôles simples d'abord (Oracle, Protecteur, Sainte, Vipère, Main Noire, Dévoué), pas de camp solo.
+// Rôles simples d'abord (Oracle, Protecteur, Sainte, Vipère, Main Noire, Dévoué),
+// pas de camp solo ni de rôle qui change de camp.
 const BASE_13: Composition = { oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1 };
 const GRANDE_TABLE: Composition = {
   ...BASE_13, courtisane: 1, instinct: 1, alpha: 1, sacrifie: 1, bourreau: 1, enchanteur: 1,
 };
 
 /**
- * Compositions conseillées pour des joueurs DÉBUTANTS, de 8 à 25 joueurs.
- * De 26 à 30 joueurs, pas encore de composition trouvée par simulation : le MJ compose lui-même.
+ * Compositions conseillées pour des joueurs DÉBUTANTS, de 8 à 30 joueurs.
  * Trouvées par simulation (bots débutants sur le vrai moteur, décembre 2026) :
  * pour chaque taille, la composition la plus simple où le village gagne entre 45 et 55 %
  * (validée sur 10 000 parties). Détail et méthode : docs/compositions.md.
@@ -60,15 +60,21 @@ const COMPOSITIONS_DEBUTANTS: Record<number, Composition> = {
   23: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, pelerin: 6 },
   24: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, pelerin: 6 },
   25: { spectre: 4, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, augure: 1, pelerin: 6 },
+  // De 26 à 30 : la boîte a 6 Spectres et 10 Pèlerins.
+  26: { spectre: 5, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, pelerin: 9 },
+  27: { spectre: 5, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, pelerin: 10 },
+  28: { spectre: 5, ...GRANDE_TABLE, sainte: undefined, courtisane: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, pelerin: 10 },
+  29: { spectre: 6, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, inquisiteur: 1, pelerin: 10 },
+  30: { spectre: 6, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, pelerin: 10 },
 };
 
-/** Plus grand nombre de joueurs qui a une composition conseillée (au-delà, le MJ compose lui-même). */
+/** Plus grand nombre de joueurs qui a une composition conseillée (au-delà, le MJ compose lui-même). Aujourd'hui : 30. */
 export const MAX_COMPOSITION_CONSEILLEE = Math.max(...Object.keys(COMPOSITIONS_DEBUTANTS).map(Number));
 
 /**
  * Composition conseillée pour un nombre de joueurs (tableau COMPOSITIONS_DEBUTANTS).
  * Le MJ peut ensuite la modifier.
- * Renvoie `null` quand il n'y en a pas encore pour ce nombre de joueurs (de 26 à 30).
+ * Renvoie `null` s'il n'y en a pas pour ce nombre de joueurs (aujourd'hui, toutes les tailles en ont une).
  * Lève une erreur hors des limites du jeu (moins de 8 ou plus de 30).
  */
 export function compositionConseillee(nbJoueurs: number): Composition | null {

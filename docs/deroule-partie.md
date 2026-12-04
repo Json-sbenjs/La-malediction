@@ -19,7 +19,7 @@ La nuit comme le jour, le bouton **« Event »** donne un pouvoir aux morts (§ 
    - **Rôles `total / joueurs`** : « − » retire le siège de ce rôle qui a le plus grand numéro (les sièges suivants sont renumérotés, les prénoms suivent),
      « + » ajoute un siège de ce rôle à une place libre. La Trinité et les Doubles s'ajoutent et se retirent en entier ;
    - **Plan** : toucher deux sièges échange leurs rôles, l'appui long déplace un siège, « Mélanger les rôles » retire les rôles sans bouger les sièges.
-   L'appli ne choisit jamais à la place du MJ quel rôle enlever ou ajouter ; elle affiche les Spectres conseillés pour ce nombre de joueurs (de 8 à 25 ; au-delà, il n'y a pas encore de composition conseillée).
+   L'appli ne choisit jamais à la place du MJ quel rôle enlever ou ajouter ; elle affiche les Spectres conseillés pour ce nombre de joueurs (de 8 à 30, voir `compositions.md`).
    « Valider la salle » n'est possible qu'avec autant de rôles que de joueurs et un plan valide (`validerPlan`).
    **Valider enregistre les changements et remplace la salle de base** (`remplacerSalle`) : « Clown » à 15 devient « Clown » à 13,
    la salle à 15 n'apparaît plus et celle à 13 est sélectionnée. Si une autre salle « Clown » à 13 existait déjà, l'appli demande avant de l'écraser.

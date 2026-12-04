@@ -10,7 +10,7 @@ function graine(n: number): () => number {
   };
 }
 
-// Pas de composition conseillée à 30 : une composition faite à la main, toutes cartes respectées.
+// Une composition faite à la main (pas la conseillée), toutes cartes respectées : le partage marche aussi avec.
 const COMPOSITION_30: Composition = {
   spectre: 6, pelerin: 10, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1,
   courtisane: 1, instinct: 1, alpha: 1, sacrifie: 1, bourreau: 1, enchanteur: 1, usurpateur: 1, inquisiteur: 1,

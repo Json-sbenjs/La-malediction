@@ -6,7 +6,6 @@ Une **salle** est un plan préparé à l'avance : un nom, un nombre de joueurs, 
 
 1. Nom de la salle, nombre de joueurs (8 à 30), forme : tour de table, table rectangulaire ou tables en U.
 2. Composition des rôles (conseillée au départ, modifiable). Les compositions conseillées sont pensées pour des débutants : voir `compositions.md`.
-   De 26 à 30 joueurs, il n'y en a pas encore : le bouton « Composition conseillée » est grisé, l'appli garde les rôles déjà choisis et le MJ complète.
 3. « Tirer les rôles » : les rôles sont tirés au hasard sur les sièges, disposés selon la forme.
 4. Retouches :
    - **Toucher deux sièges** échange leurs rôles.

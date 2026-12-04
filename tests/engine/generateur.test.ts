@@ -30,18 +30,18 @@ describe('composition conseillée', () => {
     expect(() => compositionConseillee(31)).toThrow();
   });
 
-  it('une composition conseillée de 8 à 25 joueurs seulement', () => {
-    expect(MAX_COMPOSITION_CONSEILLEE).toBe(25);
-    expect(compositionConseillee(25)).not.toBeNull();
+  it('une composition conseillée pour chaque taille, de 8 à 30 joueurs', () => {
+    expect(MAX_COMPOSITION_CONSEILLEE).toBe(30);
+    for (let nb = 8; nb <= 30; nb++) expect(compositionConseillee(nb)).not.toBeNull();
   });
 
-  // Pas encore de composition équilibrée trouvée par simulation au-delà de 25 :
-  // le MJ compose les rôles lui-même (docs/compositions.md).
-  it.each([26, 27, 28, 29, 30])('%i joueurs : pas de composition conseillée', (nb) => {
-    expect(compositionConseillee(nb)).toBeNull();
+  it('30 joueurs : toutes les cartes Spectre et Pèlerin de la boîte', () => {
+    const compo = compositionConseillee(30)!;
+    expect(compo.spectre).toBe(ROLES.spectre.cartes);
+    expect(compo.pelerin).toBe(ROLES.pelerin.cartes);
   });
 
-  it.each(Array.from({ length: 18 }, (_, i) => i + 8))('%i joueurs : bon total, cartes respectées', (nb) => {
+  it.each(Array.from({ length: 23 }, (_, i) => i + 8))('%i joueurs : bon total, cartes respectées', (nb) => {
     const compo = compositionConseillee(nb)!;
     expect(totalComposition(compo)).toBe(nb);
     for (const [role, n] of Object.entries(compo) as [RoleId, number][]) {
@@ -59,7 +59,7 @@ describe('composition conseillée', () => {
     });
   });
 
-  it.each(Array.from({ length: 18 }, (_, i) => i + 8))('%i joueurs : débutants, pas de camp solo ni de rôle à bascule', (nb) => {
+  it.each(Array.from({ length: 23 }, (_, i) => i + 8))('%i joueurs : débutants, pas de camp solo ni de rôle à bascule', (nb) => {
     const compo = compositionConseillee(nb)!;
     for (const role of ['trinite', 'doubles', 'sectaire', 'envouteur', 'necromancien', 'maudit', 'anatheme', 'adepte'] as RoleId[]) {
       expect(compo[role]).toBeUndefined();
