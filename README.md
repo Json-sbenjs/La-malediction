@@ -61,6 +61,7 @@ src/
 │   ├── vote.ts      élection de l'Alpha, vote du village (Alpha ×2), voix par voix ou à main levée
 │   ├── victoire.ts  conditions de victoire
 │   ├── generateur.ts  salle sur mesure : composition conseillée, formes, tirage des rôles
+│   ├── pupitre.ts   pupitre du MJ : point de repère sur le plan (place par défaut, déplacement)
 │   ├── historique.ts  annuler la dernière action (états précédents gardés)
 │   ├── outils.ts    petites fonctions partagées (trouverJoueur, vivants…)
 │   └── index.ts     porte d'entrée : creerPartie, etapeSuivante, appliquer
@@ -69,7 +70,7 @@ src/
     ├── consignes.ts textes du MJ et saisie de chaque rôle
     ├── generateur.ts  écran « salle sur mesure »
     ├── ajustement.ts  écran « Modifier la salle » (joueurs en plus ou en moins)
-    ├── composants-salle.ts  compteurs de rôles et aperçu du plan, communs aux deux écrans
+    ├── composants-salle.ts  compteurs de rôles, aperçu du plan et pupitre du MJ, communs aux écrans
     ├── plans-demo.ts  plans de démonstration (en attendant les vrais)
     ├── images.ts    illustrations des rôles et pictogrammes (icone())
     └── style.css
@@ -82,7 +83,7 @@ tests/
     ├── nouveaux-roles.test.ts   les 14 rôles ajoutés après la deadline
     ├── historique.test.ts   annuler la dernière action
     ├── evenement-morts.test.ts   bouton « Event » des morts
-    ├── plans-demo.test.ts, generateur.test.ts, ajustement.test.ts
+    ├── plans-demo.test.ts, generateur.test.ts, ajustement.test.ts, pupitre.test.ts
     ├── partie-complete.test.ts   ★ jalon : une partie du début à la victoire
     └── purete.test.ts   vérifie que le moteur reste pur
 tests/regles/        garde-fous : pas d'emoji dans le front, appli complète hors ligne

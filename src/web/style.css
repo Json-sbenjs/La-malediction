@@ -239,6 +239,27 @@ button:disabled { opacity: 0.4; cursor: default; }
 .siege .voix { top: -13px; background: var(--sang-profond); color: var(--encre); border: 1px solid var(--sang); }
 .siege .fleche { bottom: -14px; background: var(--or); color: var(--sur-or); }
 
+/* ── Pupitre du MJ : point de repère fixe de la salle ── */
+/* Une photo de pupitre vue du dessus, dans un petit carré : angles droits et cadre clair,
+   pour qu'il ne se confonde pas avec les sièges (arrondis, cadre de la couleur du camp).
+   Même placement que les sièges (left / top), au-dessus d'eux s'ils se chevauchent : le repère reste visible. */
+.pupitre {
+  position: absolute;
+  left: calc(4% + var(--x, 50) * 0.92%);
+  top: calc(8% + var(--y, 50) * 0.84%);
+  transform: translate(-50%, -50%);
+  width: clamp(44px, 8cqi, 68px);
+  aspect-ratio: 1;
+  padding: 2px;
+  border: 2px solid var(--encre);
+  border-radius: 2px;
+  background: var(--encre);
+  box-shadow: var(--ombre-carte);
+  z-index: 1;
+}
+.pupitre img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.salle.comble .pupitre, .salle.tres-dense .pupitre { width: clamp(34px, 6cqi, 52px); }
+
 /* Salles chargées : sièges plus petits.
    Serrée : le prénom remplace le nom du rôle (la vignette montre le rôle).
    Très serrée : vignette et numéro côte à côte, une seule ligne de texte.
@@ -506,12 +527,14 @@ button.pouvoir-morts {
 .coller span { color: var(--encre-douce); }
 
 /* ── Générateur : déplacer un siège (appui long puis glisser) ── */
-.siege[data-deplacable] {
+.siege[data-deplacable], .pupitre[data-deplacable] {
   touch-action: none; /* le doigt déplace le siège au lieu de faire défiler la page */
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }
+.pupitre[data-deplacable] { cursor: grab; }
+.pupitre.saisi { z-index: 3; cursor: grabbing; box-shadow: 0 0 0 3px var(--or-vif), var(--ombre-carte); }
 .siege.saisi {
   opacity: 1;
   z-index: 3;

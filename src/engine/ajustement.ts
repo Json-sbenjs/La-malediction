@@ -5,6 +5,7 @@
 // on peut passer par un état incomplet (ex. Trinité à 2 le temps de changer le 3e rôle).
 import { compositionConseillee, maxJoueursPossible, melanger } from './generateur';
 import { MAX_JOUEURS, MIN_JOUEURS, compterRoles, type Plan, type Siege } from './plans';
+import { endroitLePlusLibre, positionPupitre } from './pupitre';
 import { ROLES } from './roles';
 import type { RoleId } from './types';
 
@@ -34,23 +35,10 @@ export function cartesRestantes(plan: Plan, role: RoleId): number {
 
 /**
  * Place libre pour un nouveau siège : parmi une grille de points du plan,
- * celui qui est le plus loin de tous les sièges existants.
+ * celui qui est le plus loin de tous les sièges existants et du pupitre du MJ.
  */
 export function placeLibre(plan: Plan): Siege['position'] {
-  let meilleure = { x: 50, y: 50 };
-  let distanceMax = -1;
-  for (let x = 5; x <= 95; x += 5) {
-    for (let y = 5; y <= 95; y += 5) {
-      const proche = Math.min(
-        ...plan.sieges.map((s) => Math.hypot(s.position.x - x, s.position.y - y)),
-      );
-      if (proche > distanceMax) {
-        distanceMax = proche;
-        meilleure = { x, y };
-      }
-    }
-  }
-  return meilleure;
+  return endroitLePlusLibre([...plan.sieges.map((s) => s.position), positionPupitre(plan)]);
 }
 
 /**

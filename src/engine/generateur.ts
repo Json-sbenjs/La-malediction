@@ -1,5 +1,6 @@
 // Générateur de salle sur mesure : composition conseillée, disposition des sièges, tirage des rôles.
 import { MAX_JOUEURS, MIN_JOUEURS, validerPlan, type Plan, type Siege } from './plans';
+import { arrondirPosition, endroitLePlusLibre } from './pupitre';
 import { ROLES } from './roles';
 import type { RoleId } from './types';
 
@@ -167,10 +168,12 @@ export interface OptionsGenerateur {
    * au lieu de la disposition de la forme, si le nombre de sièges n'a pas changé.
    */
   positions?: Siege['position'][];
+  /** Pupitre du MJ déjà placé à la main. Sinon, il se met à l'endroit le plus libre (centre de la table). */
+  pupitre?: Siege['position'];
 }
 
 /** Crée un plan : un siège par carte, les rôles tirés au hasard sur les sièges. */
-export function genererPlan({ salle, forme, composition, alea, positions: gardees }: OptionsGenerateur): Plan {
+export function genererPlan({ salle, forme, composition, alea, positions: gardees, pupitre }: OptionsGenerateur): Plan {
   const nom = salle.trim();
   if (!nom) throw new Error('Donne un nom à la salle');
 
@@ -185,6 +188,7 @@ export function genererPlan({ salle, forme, composition, alea, positions: gardee
     salle: nom,
     nbJoueurs: tires.length,
     sieges: tires.map((role, i) => ({ numero: i + 1, role, position: positions[i] })),
+    pupitre: pupitre ?? endroitLePlusLibre(positions),
   };
   const erreurs = validerPlan(plan);
   if (erreurs.length > 0) throw new Error(erreurs.join(' ; '));
@@ -210,8 +214,7 @@ export function echangerRoles(plan: Plan, a: number, b: number): Plan {
  */
 export function deplacerSiege(plan: Plan, numero: number, position: Siege['position']): Plan {
   if (!plan.sieges.some((s) => s.numero === numero)) throw new Error('Siège inconnu');
-  const borne = (v: number) => Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
-  const nouvelle = { x: borne(position.x), y: borne(position.y) };
+  const nouvelle = arrondirPosition(position);
   return {
     ...plan,
     sieges: plan.sieges.map((s) => (s.numero === numero ? { ...s, position: nouvelle } : s)),

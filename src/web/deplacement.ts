@@ -1,4 +1,4 @@
-// Générateur de salle et ajustement avant la partie : rester appuyé sur un siège,
+// Générateur de salle et ajustement avant la partie : rester appuyé sur un siège (ou sur le pupitre du MJ),
 // puis le faire glisser pour le placer comme dans la vraie salle. Un appui court reste un simple toucher
 // (échange de rôles dans le générateur, choix du siège dans l'ajustement).
 
@@ -20,23 +20,33 @@ function versPlan(salle: HTMLElement, clientX: number, clientY: number): { x: nu
   return { x: borne((gauche - 4) / 0.92), y: borne((haut - 8) / 0.84) };
 }
 
-let ignorerClic = false;
+/** Après un lâcher, le clic qui le suit (s'il arrive) n'est pas un échange de rôles. */
+const DELAI_CLIC_APRES_LACHER = 300;
+let ignorerClicJusqua = 0;
 
-/** Vrai juste après un déplacement : le clic qui suit ne doit pas compter comme un échange de rôles. */
+/**
+ * Vrai pour le clic qui suit juste un déplacement : il ne doit pas compter comme un échange de rôles.
+ * Le navigateur n'envoie pas toujours ce clic (l'élément saisi est redessiné au lâcher) :
+ * on ne l'attend donc que peu de temps, sinon le vrai clic suivant serait perdu.
+ */
 export function clicApresDeplacement(): boolean {
-  const resultat = ignorerClic;
-  ignorerClic = false;
+  const resultat = performance.now() < ignorerClicJusqua;
+  ignorerClicJusqua = 0;
   return resultat;
 }
 
+/** Ce qu'on déplace : un siège (son numéro) ou le pupitre du MJ. */
+export type CibleDeplacement = number | 'pupitre';
+
 /**
- * Active le déplacement des sièges marqués `data-deplacable="<numéro du siège>"` dans `racine`.
- * `deplace` reçoit le numéro du siège et sa nouvelle position quand on le lâche
+ * Active le déplacement des éléments marqués `data-deplacable` dans `racine` :
+ * `data-deplacable="<numéro du siège>"` pour un siège, `data-deplacable="pupitre"` pour le pupitre du MJ.
+ * `deplace` reçoit la cible et sa nouvelle position quand on la lâche
  * (null si le geste est interrompu : il suffit alors de réafficher).
  */
 export function activerDeplacement(
   racine: HTMLElement,
-  deplace: (numero: number, position: { x: number; y: number } | null) => void,
+  deplace: (cible: CibleDeplacement, position: { x: number; y: number } | null) => void,
 ): void {
   racine.addEventListener('pointerdown', (evt) => {
     const siege = (evt.target as HTMLElement).closest<HTMLElement>('[data-deplacable]');
@@ -72,8 +82,9 @@ export function activerDeplacement(
       racine.removeEventListener('pointercancel', annuler);
       if (!saisi) return;
       siege.classList.remove('saisi');
-      ignorerClic = true; // le clic qui suit le lâcher n'est pas un échange de rôles
-      deplace(Number(siege.dataset.deplacable), valider ? position : null);
+      ignorerClicJusqua = performance.now() + DELAI_CLIC_APRES_LACHER; // le clic qui suit le lâcher n'est pas un échange de rôles
+      const cible = siege.dataset.deplacable === 'pupitre' ? 'pupitre' : Number(siege.dataset.deplacable);
+      deplace(cible, valider ? position : null);
     };
     const lacher = (e: PointerEvent) => e.pointerId === evt.pointerId && finir(true);
     const annuler = (e: PointerEvent) => e.pointerId === evt.pointerId && finir(false);
@@ -83,7 +94,7 @@ export function activerDeplacement(
     racine.addEventListener('pointercancel', annuler);
   });
 
-  // Appui long sur iPad : pas de menu contextuel ni de loupe sur les sièges déplaçables.
+  // Appui long sur iPad : pas de menu contextuel ni de loupe sur les sièges (et le pupitre) déplaçables.
   racine.addEventListener('contextmenu', (evt) => {
     if ((evt.target as HTMLElement).closest('[data-deplacable]')) evt.preventDefault();
   });
