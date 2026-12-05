@@ -6,6 +6,7 @@ import {
   MIN_JOUEURS,
   ROLES,
   compositionConseillee,
+  deplacerPupitre,
   deplacerSiege,
   echangerRoles,
   genererPlan,
@@ -30,6 +31,8 @@ export interface EtatGenerateur {
    * Un nouveau tirage les garde ; changer la forme ou le nombre de joueurs les oublie.
    */
   positions: Plan['sieges'][number]['position'][] | null;
+  /** Pupitre du MJ déplacé à la main : gardé comme les sièges (null = place par défaut). */
+  pupitre: Plan['sieges'][number]['position'] | null;
   /** Premier siège touché pour un échange de rôles. */
   siegeChoisi: number | null;
   erreur: string | null;
@@ -43,6 +46,7 @@ export function nouveauGenerateur(): EtatGenerateur {
     composition: compositionConseillee(10) ?? {},
     plan: null,
     positions: null,
+    pupitre: null,
     siegeChoisi: null,
     erreur: null,
   };
@@ -99,7 +103,7 @@ export function ecranGenerateur(g: EtatGenerateur): string {
         ${juste ? '' : `<p class="attention">Il faut autant de rôles que de joueurs.</p>`}
         ${
           g.plan
-            ? `<p>Touche deux sièges pour échanger leurs rôles. Reste appuyé sur un siège pour le déplacer et le placer comme dans la vraie salle.</p>
+            ? `<p>Touche deux sièges pour échanger leurs rôles. Reste appuyé sur un siège ou sur le pupitre du MJ (le carré) pour le déplacer et le placer comme dans la vraie salle.</p>
                ${apercuSalle('gen', g.plan, g.siegeChoisi)}`
             : ''
         }
@@ -125,9 +129,11 @@ export function clicGenerateur(g: EtatGenerateur, d: DOMStringMap): ResultatClic
     g.composition = compositionConseillee(g.nbJoueurs) ?? g.composition;
     g.plan = null;
     g.positions = null;
+    g.pupitre = null;
   } else if (d.genForme !== undefined) {
     g.forme = d.genForme as Forme;
     g.positions = null; // nouvelle forme : on repart de sa disposition
+    g.pupitre = null;
     if (g.plan) g.plan = tirer(g);
   } else if (d.genPlus !== undefined) {
     const role = d.genPlus as RoleId;
@@ -169,6 +175,7 @@ function tirer(g: EtatGenerateur): Plan | null {
       forme: g.forme,
       composition: g.composition,
       positions: g.positions ?? undefined,
+      pupitre: g.pupitre ?? undefined,
     });
   } catch (e) {
     g.erreur = e instanceof Error ? e.message : String(e);
@@ -181,4 +188,11 @@ export function deplacerDansGenerateur(g: EtatGenerateur, numero: number, positi
   if (!g.plan) return;
   g.plan = deplacerSiege(g.plan, numero, position);
   g.positions = g.plan.sieges.map((s) => s.position);
+}
+
+/** Le MJ a lâché le pupitre à un nouvel endroit : on le garde pour les prochains tirages. */
+export function deplacerPupitreDansGenerateur(g: EtatGenerateur, position: { x: number; y: number }): void {
+  if (!g.plan) return;
+  g.plan = deplacerPupitre(g.plan, position);
+  g.pupitre = g.plan.pupitre ?? null;
 }

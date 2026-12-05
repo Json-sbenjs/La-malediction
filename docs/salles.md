@@ -10,6 +10,7 @@ Une **salle** est un plan préparé à l'avance : un nom, un nombre de joueurs, 
 4. Retouches :
    - **Toucher deux sièges** échange leurs rôles.
    - **Rester appuyé sur un siège** (environ 1/3 de seconde) puis le faire glisser le **déplace** : on le place comme dans la vraie salle. Le siège saisi est entouré d'`or-vif`.
+   - Le **pupitre du MJ** (le petit carré) se déplace de la même façon : voir « Le pupitre du MJ » plus bas.
 5. « Enregistrer la salle » : elle est gardée dans l'appareil (`localStorage`, clé `malediction:plans`).
 
 Règles des positions :
@@ -17,6 +18,22 @@ Règles des positions :
 - « Mélanger à nouveau » tire de nouveaux rôles **sans bouger** les sièges déplacés à la main.
 - Changer la **forme** ou le **nombre de joueurs** oublie les déplacements : on repart de la disposition de la forme.
 - La correspondance entre position et écran est la même partout (`.siege` dans `style.css`, et `versPlan` dans `src/web/deplacement.ts` qui fait l'inverse).
+
+## Le pupitre du MJ (point de repère)
+
+Dans la vraie salle, le MJ a un pupitre. Sur le plan, il est montré par une **photo de pupitre vue du dessus, dans un petit carré**
+(`public/salle/pupitre-mj.webp`, crédits dans `public/salle/CREDITS.md`) : c'est le point de repère fixe qui permet au MJ
+de se situer d'un coup d'œil (« je suis ici, le siège 1 est là »). Carré à angles droits et cadre clair, il ne se confond pas avec les sièges.
+
+- Il ne joue aucun rôle dans la partie : ce n'est qu'une position sur le plan (`pupitre` du `Plan`, en % comme les sièges).
+- Place par défaut : l'endroit du plan le plus éloigné de tous les sièges, soit le centre du tour de table ou de la table
+  rectangulaire, l'intérieur des tables en U (`endroitLePlusLibre` dans `src/engine/pupitre.ts`).
+- On le **déplace** dans « Salle sur mesure » et « Modifier la salle » : rester appuyé dessus puis le faire glisser (`deplacerPupitre`).
+  « Mélanger à nouveau » le laisse en place ; changer la forme ou le nombre de joueurs le remet à sa place par défaut.
+- Pendant la partie, il est affiché au même endroit mais ne se déplace pas. S'il chevauche un siège, il passe **au-dessus** :
+  le repère reste visible.
+- Un siège ajouté (« Modifier la salle », « + ») ne se pose pas sur le pupitre (`placeLibre`).
+- Les salles enregistrées avant le pupitre n'en ont pas : il s'affiche à sa place par défaut, et il est gardé dès qu'on le déplace.
 
 ## Modifier une salle
 
@@ -46,11 +63,13 @@ Si une salle du même nom et du même nombre de joueurs existe déjà sur la tab
 `https://<adresse de l'appli>/#salle=<code>`, où `<code>` est le plan en JSON compact, encodé en base64 « pour les liens » (`src/engine/partage.ts`) :
 
 ```json
-{ "v": 1, "s": "Salle Clown", "r": ["spectre", "pelerin", "…"], "p": [123, 456, "…"] }
+{ "v": 1, "s": "Salle Clown", "r": ["spectre", "pelerin", "…"], "p": [123, 456, "…"], "m": [500, 500] }
 ```
 
 - `v` : version du format (à augmenter si on change ce contenu).
 - `s` : nom de la salle ; `r` : rôle de chaque siège dans l'ordre des numéros ; `p` : x puis y de chaque siège, en dixièmes de %.
+- `m` : x puis y du pupitre du MJ, en dixièmes de %. **Facultatif** : un lien d'avant le pupitre (sans `m`) reste lisible,
+  le pupitre se met alors à sa place par défaut. C'est pour ça que la version reste à 1.
 - À l'import, le plan est vérifié avec `validerPlan` : un lien abîmé ou une salle impossible est refusé avec un message clair.
 - À 30 joueurs, le lien fait moins de 1 000 caractères : le QR code reste lisible à l'écran.
 

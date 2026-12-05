@@ -93,5 +93,6 @@ export {
   retirerSiege,
   tailleGroupe,
 } from './ajustement';
+export { deplacerPupitre, positionPupitre } from './pupitre';
 export { PARAM_PARTAGE, decoderPlan, encoderPlan } from './partage';
 export { LIMITE_HISTORIQUE, annuler, memoriser, type Historique } from './historique';

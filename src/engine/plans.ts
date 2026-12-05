@@ -20,6 +20,11 @@ export interface Plan {
   salle: string;
   nbJoueurs: number;
   sieges: Siege[];
+  /**
+   * Position du pupitre du MJ sur le plan, en % (0 à 100), comme les sièges.
+   * Point de repère fixe : voir src/engine/pupitre.ts. Absent sur les salles d'avant le pupitre.
+   */
+  pupitre?: Siege['position'];
 }
 
 /**
@@ -67,6 +72,11 @@ export function validerPlan(plan: Plan): string[] {
     if (x < 0 || x > 100 || y < 0 || y > 100) {
       erreurs.push(`siège ${siege.numero} : position hors du plan`);
     }
+  }
+
+  if (plan.pupitre) {
+    const { x, y } = plan.pupitre;
+    if (x < 0 || x > 100 || y < 0 || y > 100) erreurs.push('pupitre du MJ : position hors du plan');
   }
 
   const compte = compterRoles(plan);

@@ -35,6 +35,7 @@ import { POUVOIRS_MORTS, consigneReveil, modeSaisie } from './consignes';
 import {
   clicGenerateur,
   deplacerDansGenerateur,
+  deplacerPupitreDansGenerateur,
   ecranGenerateur,
   nouveauGenerateur,
   type EtatGenerateur,
@@ -43,10 +44,12 @@ import { activerDeplacement, clicApresDeplacement } from './deplacement';
 import {
   clicAjustement,
   deplacerDansAjustement,
+  deplacerPupitreDansAjustement,
   ecranAjustement,
   nouvelAjustement,
   type EtatAjustement,
 } from './ajustement';
+import { pupitreMJ } from './composants-salle';
 import { densite } from './densite';
 import { SI_PAS_D_IMAGE, icone } from './images';
 import { arreterScan, demarrerScan, ecranPartage, ecranScanner, lienDePartage } from './partage';
@@ -941,6 +944,7 @@ function ecranPartie(): string {
     </header>
     <main class="partie">
       <section class="salle ${densite(etat.joueurs.length)}" aria-label="Plan de la salle">
+        ${ui.plan ? pupitreMJ(ui.plan, false) : ''}
         ${etat.joueurs.map((j) => siege(j, etape, actifs, compte)).join('')}
       </section>
       <section class="panneau">
@@ -1294,10 +1298,15 @@ app.addEventListener('click', (evt) => {
   afficher();
 });
 
-// Générateur et « Modifier la salle » : appui long sur un siège puis glisser pour le placer.
-activerDeplacement(app, (numero, position) => {
-  if (position && ui.generateur) deplacerDansGenerateur(ui.generateur, numero, position);
-  else if (position && ui.modifSalle) deplacerDansAjustement(ui.modifSalle, numero, position);
+// Générateur et « Modifier la salle » : appui long sur un siège (ou sur le pupitre du MJ) puis glisser pour le placer.
+activerDeplacement(app, (cible, position) => {
+  if (!position) {
+    // geste interrompu : on réaffiche simplement
+  } else if (cible === 'pupitre') {
+    if (ui.generateur) deplacerPupitreDansGenerateur(ui.generateur, position);
+    else if (ui.modifSalle) deplacerPupitreDansAjustement(ui.modifSalle, position);
+  } else if (ui.generateur) deplacerDansGenerateur(ui.generateur, cible, position);
+  else if (ui.modifSalle) deplacerDansAjustement(ui.modifSalle, cible, position);
   afficher();
 });
 

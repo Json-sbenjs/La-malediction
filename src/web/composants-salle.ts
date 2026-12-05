@@ -1,6 +1,6 @@
 // Morceaux d'écran partagés par « Salle sur mesure » (generateur.ts) et « Modifier la salle » (ajustement.ts),
 // pour que les deux écrans se ressemblent : ligne d'un rôle avec son compteur − / +, aperçu du plan.
-import { ROLES, type Plan, type RoleId } from '../engine';
+import { ROLES, positionPupitre, type Plan, type RoleId } from '../engine';
 import { densite } from './densite';
 import { SI_PAS_D_IMAGE } from './images';
 
@@ -57,5 +57,19 @@ export function apercuSalle(prefixe: string, plan: Plan, choisi: number | null):
       </button>`,
     )
     .join('');
-  return `<section class="salle ${densite(plan.nbJoueurs)}" aria-label="Aperçu de la salle">${sieges}</section>`;
+  return `<section class="salle ${densite(plan.nbJoueurs)}" aria-label="Aperçu de la salle">${pupitreMJ(plan, true)}${sieges}</section>`;
+}
+
+/**
+ * Pupitre du MJ : point de repère fixe de la salle, une photo de pupitre vue du dessus dans un petit carré
+ * (public/salle/pupitre-mj.webp). Carré, il ne se confond pas avec les sièges.
+ * `deplacable` : dans « Salle sur mesure » et « Modifier la salle », on le place par appui long comme un siège.
+ */
+export function pupitreMJ(plan: Plan, deplacable: boolean): string {
+  const { x, y } = positionPupitre(plan);
+  return `
+      <div class="pupitre" role="img" aria-label="Pupitre du MJ" title="Pupitre du MJ"
+        ${deplacable ? 'data-deplacable="pupitre"' : ''} style="--x:${x};--y:${y}">
+        <img src="${import.meta.env.BASE_URL}salle/pupitre-mj.webp" alt="" draggable="false">
+      </div>`;
 }

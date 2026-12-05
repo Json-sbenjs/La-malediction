@@ -19,6 +19,8 @@ interface Contenu {
   r: RoleId[];
   /** Positions x puis y de chaque siège, en dixièmes de % (entiers, plus courts). */
   p: number[];
+  /** Position x puis y du pupitre du MJ, en dixièmes de % (absente sur les salles d'avant le pupitre). */
+  m?: number[];
 }
 
 /** Transforme un plan en code à mettre dans un lien. */
@@ -30,6 +32,7 @@ export function encoderPlan(plan: Plan): string {
     r: sieges.map((s) => s.role),
     p: sieges.flatMap((s) => [Math.round(s.position.x * 10), Math.round(s.position.y * 10)]),
   };
+  if (plan.pupitre) contenu.m = [Math.round(plan.pupitre.x * 10), Math.round(plan.pupitre.y * 10)];
   return versBase64Url(JSON.stringify(contenu));
 }
 
@@ -46,7 +49,7 @@ export function decoderPlan(texte: string): Plan {
     throw new Error("Ce code n'est pas une salle de la Malédiction");
   }
   if (contenu?.v !== VERSION) throw new Error("Cette salle vient d'une autre version de l'appli");
-  const { s: salle, r: roles, p: positions } = contenu;
+  const { s: salle, r: roles, p: positions, m: pupitre } = contenu;
   if (typeof salle !== 'string' || !salle.trim()) throw new Error('La salle partagée n’a pas de nom');
   if (!Array.isArray(roles) || !Array.isArray(positions) || positions.length !== roles.length * 2) {
     throw new Error('La salle partagée est incomplète');
@@ -55,6 +58,13 @@ export function decoderPlan(texte: string): Plan {
   if (inconnu !== undefined) throw new Error(`Rôle inconnu dans la salle partagée : ${String(inconnu)}`);
   if (positions.some((n) => typeof n !== 'number' || !Number.isFinite(n))) {
     throw new Error('La salle partagée est incomplète');
+  }
+  // Le pupitre est facultatif (salles d'avant le pupitre, même version du format) mais, s'il est là, il doit être lisible.
+  if (
+    pupitre !== undefined &&
+    (!Array.isArray(pupitre) || pupitre.length !== 2 || pupitre.some((n) => typeof n !== 'number' || !Number.isFinite(n)))
+  ) {
+    throw new Error('Le pupitre de la salle partagée est illisible');
   }
 
   const nom = salle.trim();
@@ -67,6 +77,7 @@ export function decoderPlan(texte: string): Plan {
       role,
       position: { x: positions[2 * i] / 10, y: positions[2 * i + 1] / 10 },
     })),
+    ...(pupitre ? { pupitre: { x: pupitre[0] / 10, y: pupitre[1] / 10 } } : {}),
   };
   const erreurs = validerPlan(plan);
   if (erreurs.length > 0) throw new Error(`Salle partagée invalide : ${erreurs.join(' ; ')}`);

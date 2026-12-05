@@ -9,6 +9,7 @@ import {
   ajouterRole,
   cartesRestantes,
   compterRoles,
+  deplacerPupitre,
   deplacerSiege,
   echangerRoles,
   equilibreSpectres,
@@ -101,7 +102,7 @@ export function ecranAjustement(a: EtatAjustement): string {
 
       <section class="carte">
         <h2>Plan de la salle</h2>
-        <p>Touche deux sièges pour échanger leurs rôles. Reste appuyé sur un siège pour le déplacer et le placer comme dans la vraie salle.</p>
+        <p>Touche deux sièges pour échanger leurs rôles. Reste appuyé sur un siège ou sur le pupitre du MJ (le carré) pour le déplacer et le placer comme dans la vraie salle.</p>
         ${apercuSalle('aj', plan, a.siegeChoisi)}
         <div class="choix-ligne">
           ${bouton('Mélanger les rôles', 'data-aj-melanger')}
@@ -164,4 +165,9 @@ export function clicAjustement(a: EtatAjustement, d: DOMStringMap): ResultatAjus
 /** Le MJ a lâché un siège à un nouvel endroit. */
 export function deplacerDansAjustement(a: EtatAjustement, numero: number, position: { x: number; y: number }): void {
   a.plan = deplacerSiege(a.plan, numero, position);
+}
+
+/** Le MJ a lâché le pupitre à un nouvel endroit. */
+export function deplacerPupitreDansAjustement(a: EtatAjustement, position: { x: number; y: number }): void {
+  a.plan = deplacerPupitre(a.plan, position);
 }
