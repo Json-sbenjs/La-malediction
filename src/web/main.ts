@@ -28,6 +28,7 @@ import {
   decoderPlan,
   memoriser,
   remplacerSalle,
+  sansCarteAlpha,
   spectreParmi,
   PARAM_PARTAGE,
 } from '../engine';
@@ -81,7 +82,8 @@ function lireListe(cle: string): string[] {
 
 function lirePlansPerso(): Plan[] {
   try {
-    return JSON.parse(localStorage.getItem(CLE_PLANS) ?? '[]') as Plan[];
+    // Salles enregistrées quand l'Alpha était encore une carte : le siège « alpha » devient un Pèlerin.
+    return (JSON.parse(localStorage.getItem(CLE_PLANS) ?? '[]') as Plan[]).map(sansCarteAlpha);
   } catch {
     return [];
   }
@@ -231,17 +233,21 @@ function restaurer(): void {
     if (!brut) return;
     const { etat, plan, historique } = JSON.parse(brut) as { etat: EtatPartie; plan: Plan; historique?: Historique };
     ui.etat = completer(etat);
-    ui.plan = plan;
+    ui.plan = plan && sansCarteAlpha(plan);
     ui.historique = (historique ?? []).map(completer);
   } catch {
     // Sauvegarde illisible : on repart de zéro.
   }
 }
 
-/** Partie sauvegardée avant l'event des morts : on ajoute les champs qui manquent. */
+/**
+ * Partie sauvegardée par une version plus ancienne : on ajoute les champs qui manquent (event des morts),
+ * et le porteur de l'ancienne carte « alpha » devient un Pèlerin (il garde son statut d'Alpha, dans `etat.alpha`).
+ */
 function completer(etat: EtatPartie): EtatPartie {
   return {
     ...etat,
+    joueurs: etat.joueurs.map((j) => ((j.role as string) === 'alpha' ? { ...j, role: 'pelerin' } : j)),
     evenementMorts: etat.evenementMorts ?? null,
     victimeMorts: etat.victimeMorts ?? null,
     voixMorts: etat.voixMorts ?? null,

@@ -143,7 +143,6 @@ Tableau des rôles repris du FigJam **malediction**. Chaque rôle est codé dans
 | Sorcière (variante) | **La Vipère** | Pèlerins | Possède UNE potion de mort (empoisonne un joueur de son choix). Pouvoir utilisable une seule fois dans la partie. C'est le pendant maléfique de la Sainte. | 1 |
 | Chasseur | **La Main Noire** | Pèlerins | À sa mort, élimine immédiatement un autre joueur de son choix. | 1 |
 | Petite Fille | **L'Augure** | Pèlerins | Peut espionner les Spectres pendant la nuit, mais risque d'être repéré et tué. | 1 |
-| Maire / Capitaine | **L'Alpha** | Pèlerins | Élu par le village. Son vote compte double. À sa mort, il désigne son successeur. | 1 |
 | Salvateur | **Le Protecteur** | Pèlerins | Chaque nuit, protège un joueur de l'attaque des Spectres (interdit deux nuits de suite sur la même personne). | 1 |
 | Renard | **L'Instinct** | Pèlerins | Chaque nuit, désigne 3 joueurs. Si l'un d'eux est Spectre, il garde son pouvoir ; sinon il le perd définitivement. | 1 |
 | Servante Dévouée | **L'Usurpateur** | Pèlerins | Avant qu'un rôle dévoilé ne meure, peut prendre sa place et son rôle. | 1 |
@@ -164,6 +163,10 @@ Tableau des rôles repris du FigJam **malediction**. Chaque rôle est codé dans
 | — | **Le Revenant** | Solitaire | Rôle créé en cours de partie par la résurrection du Nécromancien (n'est pas distribué au début). Le Revenant revient en jeu PUBLIQUEMENT, perd son ancien rôle et ses pouvoirs, mais conserve toute sa mémoire du jeu. Le maître du jeu lui révèle qui est le Nécromancien. Son seul but : faire gagner le Nécromancien, par tous les moyens (orienter les votes, désigner des suspects ou rester discret). | 1 |
 | — | **Le Sectaire** | Solitaire | Camp à part. Chaque nuit, enrôle automatiquement un joueur dans sa secte (refus impossible). Le maître du jeu révèle à l'enrôlé QUI est le Sectaire (mais pas les autres membres). Les enrôlés continuent à utiliser leur rôle normalement, MAIS ne peuvent jamais viser le Sectaire avec leur pouvoir et DOIVENT voter comme lui au vote du village. Existence d'une secte connue de tous (dans les règles), mais aucune annonce d'enrôlement. Les enrôlés sont tenus au silence ; les non-enrôlés peuvent enquêter ouvertement. Si le Sectaire est tué, tous les enrôlés sont libérés. Gagne SEUL quand tous les vivants sont enrôlés. | 1 |
 | Joueur de Flûte | **L'Envoûteur** | Solitaire | Camp à part. Chaque nuit, charme 2 joueurs. Gagne SEUL si tous les joueurs vivants sont charmés. | 1 |
+
+**L'Alpha** (Maire / Capitaine chez les Loups-Garous de Thiercelieux) n'est **pas un rôle** mais un **statut** : il n'a pas de carte,
+on ne le pose pas sur un siège. Le village l'élit (jour 0, ou jour 1 si l'élection est repoussée). Son vote compte double ;
+à sa mort, il désigne son successeur. Il est gardé dans `EtatPartie.alpha` (`src/engine/types.ts`).
 
 ## Règles communes
 

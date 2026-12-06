@@ -11,7 +11,7 @@ import { appliquerJour, etapeJour } from './vote';
 
 export type * from './types';
 export type { Plan, Siege } from './plans';
-export { PLANS, validerPlan } from './plans';
+export { PLANS, sansCarteAlpha, validerPlan } from './plans';
 export { ROLES, getRole } from './roles';
 export { choisirPlan, nombresDeJoueurs, sallesDisponibles } from './mise-en-place';
 export { nomJoueur } from './outils';

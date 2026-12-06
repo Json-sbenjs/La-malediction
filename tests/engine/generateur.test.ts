@@ -65,6 +65,8 @@ describe('composition conseillée', () => {
       expect(compo[role]).toBeUndefined();
     }
     expect(compo.oracle).toBe(1);
+    // L'Alpha est un statut élu par le village, jamais une carte de la composition.
+    expect('alpha' in compo).toBe(false);
     expect(Object.values(compo).every((n) => n !== undefined && n > 0)).toBe(true);
   });
 

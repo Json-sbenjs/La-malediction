@@ -33,7 +33,7 @@ export function totalComposition(compo: Composition): number {
 // pas de camp solo ni de rôle qui change de camp.
 const BASE_13: Composition = { oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1 };
 const GRANDE_TABLE: Composition = {
-  ...BASE_13, courtisane: 1, instinct: 1, alpha: 1, sacrifie: 1, bourreau: 1, enchanteur: 1,
+  ...BASE_13, courtisane: 1, instinct: 1, sacrifie: 1, bourreau: 1, enchanteur: 1,
 };
 
 /**
@@ -41,6 +41,8 @@ const GRANDE_TABLE: Composition = {
  * Trouvées par simulation (bots débutants sur le vrai moteur, décembre 2026) :
  * pour chaque taille, la composition la plus simple où le village gagne entre 45 et 55 %
  * (validée sur 10 000 parties). Détail et méthode : docs/compositions.md.
+ * Décembre 2026 : l'Alpha n'est plus une carte (c'est un statut élu). Sa carte est devenue un Pèlerin,
+ * ou, quand les 10 Pèlerins sont déjà pris (27 à 30), l'Instinct ou la Courtisane. Pas encore re-simulé.
  */
 const COMPOSITIONS_DEBUTANTS: Record<number, Composition> = {
   8: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 1 },
@@ -48,25 +50,25 @@ const COMPOSITIONS_DEBUTANTS: Record<number, Composition> = {
   10: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, pelerin: 5 },
   11: { spectre: 2, oracle: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 5 },
   12: { spectre: 2, oracle: 1, protecteur: 1, vipere: 1, 'main-noire': 1, pelerin: 6 },
-  13: { spectre: 3, ...BASE_13, instinct: 1, alpha: 1, pelerin: 2 },
+  13: { spectre: 3, ...BASE_13, instinct: 1, pelerin: 3 },
   14: { spectre: 3, ...BASE_13, instinct: 1, pelerin: 4 },
   15: { spectre: 3, ...BASE_13, pelerin: 6 },
   16: { spectre: 3, oracle: 1, protecteur: 1, vipere: 1, 'main-noire': 1, devoue: 1, courtisane: 1, instinct: 1, pelerin: 6 },
-  17: { spectre: 4, ...BASE_13, instinct: 1, alpha: 1, pelerin: 5 },
+  17: { spectre: 4, ...BASE_13, instinct: 1, pelerin: 6 },
   18: { spectre: 4, ...BASE_13, courtisane: 1, instinct: 1, pelerin: 6 },
-  19: { spectre: 3, ...BASE_13, courtisane: 1, instinct: 1, alpha: 1, sacrifie: 1, pelerin: 6 },
-  20: { spectre: 3, ...GRANDE_TABLE, sainte: undefined, pelerin: 6 },
-  21: { spectre: 3, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, pelerin: 6 },
-  22: { spectre: 4, ...GRANDE_TABLE, pelerin: 6 },
-  23: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, pelerin: 6 },
-  24: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, pelerin: 6 },
-  25: { spectre: 4, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, augure: 1, pelerin: 6 },
+  19: { spectre: 3, ...BASE_13, courtisane: 1, instinct: 1, sacrifie: 1, pelerin: 7 },
+  20: { spectre: 3, ...GRANDE_TABLE, sainte: undefined, pelerin: 7 },
+  21: { spectre: 3, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, pelerin: 7 },
+  22: { spectre: 4, ...GRANDE_TABLE, pelerin: 7 },
+  23: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, pelerin: 7 },
+  24: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, pelerin: 7 },
+  25: { spectre: 4, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, augure: 1, pelerin: 7 },
   // De 26 à 30 : la boîte a 6 Spectres et 10 Pèlerins.
-  26: { spectre: 5, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, pelerin: 9 },
-  27: { spectre: 5, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, pelerin: 10 },
-  28: { spectre: 5, ...GRANDE_TABLE, sainte: undefined, courtisane: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, pelerin: 10 },
-  29: { spectre: 6, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, inquisiteur: 1, pelerin: 10 },
-  30: { spectre: 6, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, pelerin: 10 },
+  26: { spectre: 5, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, pelerin: 10 },
+  27: { spectre: 5, ...GRANDE_TABLE, usurpateur: 1, pelerin: 10 },
+  28: { spectre: 5, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, pelerin: 10 },
+  29: { spectre: 6, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, pelerin: 10 },
+  30: { spectre: 6, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, medium: 1, pelerin: 10 },
 };
 
 /** Plus grand nombre de joueurs qui a une composition conseillée (au-delà, le MJ compose lui-même). Aujourd'hui : 30. */

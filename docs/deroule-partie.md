@@ -27,7 +27,7 @@ La nuit comme le jour, le bouton **« Event »** donne un pouvoir aux morts (§ 
    « Annuler les changements » (dans l'écran) ou « Annuler » (en haut) ne touchent pas à la salle de base.
 2. Prénoms des joueurs : facultatifs.
 3. Si le **Dévoué** est en jeu, le MJ montre sa carte à tout le monde.
-4. Si l'**Alpha** est une carte posée sur un siège, son porteur est Alpha d'office.
+4. Personne n'est **Alpha** au départ : c'est un statut, pas un rôle (il n'a pas de carte et ne se pose pas sur un siège). Le village l'élit.
 
 ## 2. Nuit d'explication — `premiere-nuit.ts`
 
@@ -39,10 +39,10 @@ Le MJ passe **un rôle à la fois**, et **seulement les rôles en jeu**, dans l'
 | 2 | Doubles, Trinité | les membres se réveillent et se reconnaissent |
 | 3 | Anathème, Adepte | choisissent en secret leur modèle ou leur mentor (choix obligatoire) |
 | 4 | rôles de la nuit, dans l'ordre de la Nuit Type (§ 3) | le MJ explique le rôle |
-| 5 | Pèlerin, Dévoué, Alpha, Main Noire, Usurpateur, Sacrifié, Bourreau | rôles sans réveil (le jour, les morts) : le MJ les explique |
+| 5 | Pèlerin, Dévoué, Main Noire, Usurpateur, Sacrifié, Bourreau | rôles sans réveil (le jour, les morts) : le MJ les explique |
 
 - Pour un groupe d'habitués, le bouton **« passer toute l'explication »** saute la nuit d'explication : pas de reconnaissance, pas de modèle ni de mentor.
-- À la fin : **élection de l'Alpha** (jour 0), qu'on peut repousser au jour 1 (« élire plus tard »). Si l'Alpha est une carte, on va directement à la nuit 1.
+- À la fin : **élection de l'Alpha** (jour 0), qu'on peut repousser au jour 1 (« élire plus tard »). L'Alpha est toujours élu, jamais donné d'office.
 
 ## 3. Nuit Type — `nuit.ts`
 
@@ -139,7 +139,7 @@ Les morts continuent de jouer : le MJ peut leur donner un pouvoir à tout moment
 
 ## Écarts encore ouverts
 
-- **FigJam à mettre à jour** (bloqué par la limite d'appels Figma du forfait Starter) : nuit d'explication rôle par rôle, ordre de la Nuit Type ci-dessus, Nécromancien confirmé (à placer après l'Envoûteur), bloc « si l'Oracle en vie » de l'Originel à renommer, Sainte qui « sauve la victime », bloc de l'Adepte (« mentor » et non « modèle »), Usurpateur avant les autres effets, successeur de l'Alpha, Sacrifié, Bourreau, vote rapide, dissolution Trinité / Doubles, Sectaire, test de victoire après la nuit, sections « architecture du code » et « planning » à jour.
+- **FigJam à mettre à jour** (bloqué par la limite d'appels Figma du forfait Starter) : nuit d'explication rôle par rôle, ordre de la Nuit Type ci-dessus, Nécromancien confirmé (à placer après l'Envoûteur), bloc « si l'Oracle en vie » de l'Originel à renommer, Sainte qui « sauve la victime », bloc de l'Adepte (« mentor » et non « modèle »), Usurpateur avant les autres effets, successeur de l'Alpha, Alpha retiré des rôles (c'est un statut élu, pas une carte), Sacrifié, Bourreau, vote rapide, dissolution Trinité / Doubles, Sectaire, test de victoire après la nuit, sections « architecture du code » et « planning » à jour.
 - **FigJam, aussi** : la Sainte qui n'a pas de victime à sauver si elle est protégée ou si c'est l'Augure vue (rang 60), l'écran plein de l'Instinct (rang 40).
 - **FigJam, aussi** : l'écran « Modifier la salle » avant le lancement (§ 1) et le vote à main levée (§ 6).
 - **FigJam, aussi** : la question « l'Augure a-t-elle été vue ? » (rang 57) et les morts (ils votent les jours pairs, parlent les jours impairs).

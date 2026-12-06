@@ -15,10 +15,11 @@ describe('le jour', () => {
     expect(() => appliquer(etat, { type: 'vote', votes: {} })).toThrow(/Alpha/);
   });
 
-  it("si l'Alpha est une carte du plan, pas d'élection", () => {
-    const plan = planDeTest(['alpha', 'spectre', 'spectre', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'pelerin']);
+  it("l'Alpha n'est jamais donné d'office : il est toujours élu", () => {
+    const plan = planDeTest(['pelerin', 'spectre', 'spectre', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'pelerin']);
     const etat = finirNuit(nouvellePartie(plan));
-    expect(etapeSuivante(etat)).toMatchObject({ type: 'vote', alpha: 1 });
+    expect(etat.alpha).toBeNull();
+    expect(etapeSuivante(etat)).toMatchObject({ type: 'election-alpha', numero: 1 });
   });
 
   it("puis c'est le vote", () => {
