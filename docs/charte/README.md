@@ -64,7 +64,7 @@ Les 28 illustrations des cartes (groupe d'assets **Illustrations**), en 512 × 5
 
 ## La salle
 
-Pendant la partie, sur une tablette en paysage, la salle descend jusqu'en bas de l'écran (elle n'est plus en 4:3, voir `docs/tablette.md`) ; ailleurs elle reste en 4:3.
+Sur une tablette en paysage, la salle descend jusqu'en bas de l'écran pendant la partie (elle n'est plus en 4:3, voir `docs/tablette.md`) ; « Salle sur mesure » et « Modifier la salle » la montrent à la même taille. Ailleurs, elle reste en 4:3.
 
 Les sièges suivent le plan de la salle (tour de table, table rectangulaire, tables en U) et rétrécissent quand la salle se remplit :
 - **jusqu'à 10 joueurs** : numéro, vignette, prénom, rôle et état ;

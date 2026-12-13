@@ -216,10 +216,21 @@ button:disabled { opacity: 0.4; cursor: default; }
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  /* La hauteur gagnée sert aux salles chargées : sièges plus hauts, légende un peu plus grande et lignes moins collées. */
-  #app > .partie > .salle.tres-dense .siege { padding: 4px 2px 5px; row-gap: 2px; font-size: 12px; line-height: 1.15; }
-  #app > .partie > .salle.comble .siege { padding: 3px 2px 3px; row-gap: 1px; font-size: 12px; line-height: 1.05; }
-  #app > .partie > .salle.comble .siege .num { font-size: 15px; }
+  /* « Salle sur mesure » et « Modifier la salle » montrent la salle à la taille exacte de la partie (712 × 713 pt sur l'iPad 8) :
+     on place les sièges sur le plan tel que le MJ le verra en jouant.
+     Largeur : l'écran moins le panneau (320) et les marges (3 × 16).
+     Hauteur : l'écran moins la barre d'état, la barre du haut (65 = bouton de 48 + marges de 2 × 8 + filet de 1) et les marges (2 × 16). */
+  .generateur .salle {
+    width: calc(100vw - 320px - 3 * var(--espace-4));
+    height: calc(100svh - var(--haut-ecran) - 65px - 2 * var(--espace-4));
+    aspect-ratio: auto;
+    align-self: center;
+  }
+  /* La hauteur gagnée sert aux salles chargées : sièges plus hauts, légende un peu plus grande et lignes moins collées
+     (pendant la partie comme dans les écrans de création et de modification de la salle). */
+  :is(.partie, .generateur) .salle.tres-dense .siege { padding: 4px 2px 5px; row-gap: 2px; font-size: 12px; line-height: 1.15; }
+  :is(.partie, .generateur) .salle.comble .siege { padding: 3px 2px 3px; row-gap: 1px; font-size: 12px; line-height: 1.05; }
+  :is(.partie, .generateur) .salle.comble .siege .num { font-size: 15px; }
 }
 
 .salle {

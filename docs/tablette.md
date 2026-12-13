@@ -42,8 +42,11 @@ Il faut Playwright et Chromium (`npm i --no-save playwright && npx playwright in
 Au-delà de 1200 pt (PC, grands iPad), rien ne change : panneau de 380 pt, illustration de 240 pt, salle en 4:3.
 Le portrait garde la salle en 4:3.
 
-En paysage, la salle n'est plus en 4:3 : le plan s'étire en hauteur. Les sièges gardent leurs places relatives
-(en % de la salle), mais l'aperçu de « Salle sur mesure » reste en 4:3 : la salle y paraît un peu plus tassée que pendant la partie.
+En paysage, la salle n'est plus en 4:3 : le plan s'étire en hauteur, et les sièges gardent leurs places relatives
+(en % de la salle). « Salle sur mesure » et « Modifier la salle » montrent la salle **à la même taille que pendant la partie**
+(712 × 713 pt dans l'appli installée, 712 × 643 dans Safari), avec les mêmes sièges : on place les sièges sur le plan
+tel que le MJ le verra en jouant. La taille est calculée dans `style.css` à partir de l'écran (panneau de 320 pt,
+barre du haut de 65 pt, marges de 16 pt) : si l'une de ces mesures change, changer aussi ce calcul.
 Il faut iPadOS 15.4 ou plus récent (sélecteur `:has()` et unité `svh`).
 
 Tailles des sièges sur l'iPad après correction (largeur × hauteur, en pt) :
