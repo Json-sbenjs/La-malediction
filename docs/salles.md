@@ -5,7 +5,8 @@ Une **salle** est un plan préparé à l'avance : un nom, un nombre de joueurs, 
 ## Créer une salle (écran « Salle sur mesure »)
 
 1. Nom de la salle, nombre de joueurs (8 à 30), forme : tour de table, table rectangulaire ou tables en U.
-2. Composition des rôles (conseillée au départ, modifiable). Les compositions conseillées sont pensées pour des débutants : voir `compositions.md`.
+2. Composition des rôles (conseillée au départ, modifiable). Les compositions conseillées sont pensées pour des débutants et équilibrées par simulation : voir `compositions.md`.
+   Sous les compteurs, l'appli dit si c'est la composition conseillée (et la part des parties gagnées par le village en simulation), sinon ce qui est en trop et ce qui manque.
 3. « Tirer les rôles » : les rôles sont tirés au hasard sur les sièges, disposés selon la forme.
 4. Retouches :
    - **Toucher deux sièges** échange leurs rôles.
@@ -40,6 +41,7 @@ de se situer d'un coup d'œil (« je suis ici, le siège 1 est là »). Carré �
 Si le groupe n'a pas le nombre prévu, pas besoin de recréer une salle : écran de choix → « ✏️ Modifier la salle ».
 Même écran que « Salle sur mesure », mais on part de la salle choisie : on règle le nombre de joueurs, puis les rôles avec − / +
 jusqu'à avoir autant de rôles que de joueurs (détail dans `deroule-partie.md`, § 1).
+L'appli montre l'écart avec la composition conseillée pour le nouveau nombre de joueurs (rôles en trop, rôles manquants) : le MJ s'en sert pour choisir quoi retirer ou ajouter.
 
 « Valider la salle » **enregistre les changements et remplace la salle de base** : « Clown » à 15 devient « Clown » à 13
 (la salle à 15 n'apparaît plus). S'il existait déjà une « Clown » à 13, l'appli demande avant de l'écraser.

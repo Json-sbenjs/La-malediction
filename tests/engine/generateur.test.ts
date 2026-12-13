@@ -3,11 +3,13 @@ import {
   MAX_COMPOSITION_CONSEILLEE,
   compositionConseillee,
   disposer,
+  ecartAvecConseillee,
   echangerRoles,
   genererPlan,
   maxJoueursPossible,
   melanger,
   totalComposition,
+  villageGagneConseille,
   type Forme,
 } from '../../src/engine/generateur';
 import { validerPlan } from '../../src/engine/plans';
@@ -22,6 +24,43 @@ function graine(n: number): () => number {
     return x / 2 ** 31;
   };
 }
+
+describe('équilibre testé par simulation', () => {
+  it('chaque composition conseillée a son taux de victoire du village, entre 45 et 55 %', () => {
+    for (let nb = 8; nb <= 30; nb++) {
+      const taux = villageGagneConseille(nb);
+      expect(taux).not.toBeNull();
+      expect(taux).toBeGreaterThanOrEqual(45);
+      expect(taux).toBeLessThanOrEqual(55);
+    }
+    expect(villageGagneConseille(12)).toBe(51); // docs/compositions.md
+    expect(villageGagneConseille(7)).toBeNull();
+    expect(villageGagneConseille(31)).toBeNull();
+  });
+
+  it('la composition conseillée elle-même : aucun écart', () => {
+    for (let nb = 8; nb <= 30; nb++) expect(ecartAvecConseillee(compositionConseillee(nb)!, nb)).toEqual([]);
+  });
+
+  it('salle à 15 réduite à 13 : rôles en trop et rôles manquants', () => {
+    // On a retiré 2 Pèlerins de la composition conseillée à 15.
+    const compo = { ...compositionConseillee(15)!, pelerin: 4 };
+    const ecarts = ecartAvecConseillee(compo, 13)!;
+    // À 13 : 3 Spectres, les 6 rôles simples, Instinct, Alpha et 2 Pèlerins.
+    expect(ecarts).toEqual(
+      expect.arrayContaining([
+        { role: 'pelerin', actuels: 4, conseilles: 2 },
+        { role: 'instinct', actuels: 0, conseilles: 1 },
+        { role: 'alpha', actuels: 0, conseilles: 1 },
+      ]),
+    );
+    expect(ecarts).toHaveLength(3);
+  });
+
+  it('hors des limites : pas de comparaison possible', () => {
+    expect(ecartAvecConseillee({ spectre: 2, pelerin: 5 }, 7)).toBeNull();
+  });
+});
 
 describe('composition conseillée', () => {
   it('on joue de 8 à 30 joueurs', () => {

@@ -72,11 +72,14 @@ export {
   MAX_COMPOSITION_CONSEILLEE,
   compositionConseillee,
   deplacerSiege,
+  ecartAvecConseillee,
   echangerRoles,
   genererPlan,
   maxJoueursPossible,
   totalComposition,
+  villageGagneConseille,
   type Composition,
+  type EcartRole,
   type Forme,
 } from './generateur';
 export { MAX_JOUEURS, MIN_JOUEURS, compterRoles } from './plans';

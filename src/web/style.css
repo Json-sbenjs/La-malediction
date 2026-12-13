@@ -462,6 +462,10 @@ button.rond { width: 48px; padding: 0; font-size: 22px; }
 .ok { color: var(--eveil); }
 .attention { color: var(--erreur-encre); }
 .generateur .salle { margin-top: var(--espace-2); }
+/* Aide à l'équilibre : écart avec la composition conseillée (composants-salle.ts, aideEquilibre). */
+.equilibre { margin: 0; font-size: 16px; }
+.equilibre p { margin: 0; }
+.equilibre ul { margin: var(--espace-1) 0 0; padding-left: 1.2rem; }
 
 /* ── Vote rapide ─────────────────────────────────── */
 .raccourci {
