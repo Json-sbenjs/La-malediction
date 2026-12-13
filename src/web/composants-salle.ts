@@ -7,7 +7,7 @@ import { SI_PAS_D_IMAGE } from './images';
 /** Ordre d'affichage des rôles dans les compteurs de composition. */
 export const ORDRE_ROLES: RoleId[] = [
   'spectre', 'pelerin', 'oracle', 'protecteur', 'sainte', 'courtisane', 'instinct', 'vipere',
-  'main-noire', 'anatheme', 'adepte', 'usurpateur', 'trinite', 'alpha',
+  'main-noire', 'anatheme', 'adepte', 'usurpateur', 'trinite',
   'devoue', 'augure', 'inquisiteur', 'medium', 'enchanteur', 'sacrifie', 'bourreau', 'doubles',
   'originel', 'maudit', 'sectaire', 'envouteur', 'necromancien',
 ];

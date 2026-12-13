@@ -1,6 +1,6 @@
 // Partage d'une salle sur mesure d'un appareil à l'autre (PC → tablette) :
 // le plan est transformé en un court texte, mis dans un lien puis dans un QR code.
-import { validerPlan, type Plan } from './plans';
+import { sansCarteAlpha, validerPlan, type Plan } from './plans';
 import { ROLES } from './roles';
 import type { RoleId } from './types';
 
@@ -54,7 +54,8 @@ export function decoderPlan(texte: string): Plan {
   if (!Array.isArray(roles) || !Array.isArray(positions) || positions.length !== roles.length * 2) {
     throw new Error('La salle partagée est incomplète');
   }
-  const inconnu = roles.find((r) => !(r in ROLES));
+  // « alpha » : ancienne carte, devenue un statut élu (voir sansCarteAlpha).
+  const inconnu = roles.find((r) => !(r in ROLES) && (r as string) !== 'alpha');
   if (inconnu !== undefined) throw new Error(`Rôle inconnu dans la salle partagée : ${String(inconnu)}`);
   if (positions.some((n) => typeof n !== 'number' || !Number.isFinite(n))) {
     throw new Error('La salle partagée est incomplète');
@@ -68,7 +69,8 @@ export function decoderPlan(texte: string): Plan {
   }
 
   const nom = salle.trim();
-  const plan: Plan = {
+  // Les salles partagées quand l'Alpha était encore une carte reçoivent un Pèlerin à la place.
+  const plan: Plan = sansCarteAlpha({
     id: `${nom}-${roles.length}`,
     salle: nom,
     nbJoueurs: roles.length,
@@ -78,7 +80,7 @@ export function decoderPlan(texte: string): Plan {
       position: { x: positions[2 * i] / 10, y: positions[2 * i + 1] / 10 },
     })),
     ...(pupitre ? { pupitre: { x: pupitre[0] / 10, y: pupitre[1] / 10 } } : {}),
-  };
+  });
   const erreurs = validerPlan(plan);
   if (erreurs.length > 0) throw new Error(`Salle partagée invalide : ${erreurs.join(' ; ')}`);
   return plan;

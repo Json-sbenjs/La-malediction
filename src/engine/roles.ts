@@ -25,7 +25,7 @@ export interface RoleDef {
 }
 
 /**
- * Registre des 28 rôles du jeu.
+ * Registre des 27 rôles du jeu (l'Alpha n'en fait pas partie : c'est un statut élu par le village).
  * Les rangs de réveil sont une PROPOSITION : à vérifier avec la section
  * « Nuit Type » du diagramme de flux dans le FigJam.
  * Ordre d'une nuit : Courtisane 10, Protecteur 20, Oracle 30, Médium 33, Inquisiteur 36,
@@ -159,16 +159,6 @@ export const ROLES: Record<RoleId, RoleDef> = {
     reveil: { type: 'jamais' },
     usageUnique: true,
     description: "Avant qu'un rôle dévoilé ne meure, peut prendre sa place et son rôle.",
-  },
-  alpha: {
-    id: 'alpha',
-    nom: "L'Alpha",
-    camp: 'pelerins',
-    campVariable: false,
-    cartes: 1,
-    reveil: { type: 'jamais' },
-    usageUnique: false,
-    description: 'Élu par le village. Son vote compte double. À sa mort, il désigne son successeur.',
   },
   trinite: {
     id: 'trinite',

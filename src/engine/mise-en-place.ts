@@ -51,16 +51,14 @@ export function creerPartie(plan: Plan, prenoms: (string | null)[] = []): EtatPa
       memoire: { pouvoirUtilise: false, pouvoirPerdu: false, derniereCible: null, lien: null },
     }));
 
-  // Si l'Alpha est une carte posée sur un siège, son porteur l'est d'office.
-  // Sinon, le village l'élira le premier jour.
-  const porteurAlpha = joueurs.find((j) => j.role === 'alpha');
   const devoue = joueurs.find((j) => j.role === 'devoue');
 
   return {
     planId: plan.id,
     joueurs,
     phase: { type: 'explication', etape: 0 },
-    alpha: porteurAlpha?.id ?? null,
+    // L'Alpha est un statut, pas une carte : le village l'élit au jour 0 (ou au jour 1).
+    alpha: null,
     victimeSpectres: null,
     sauveeParSainte: false,
     empoisonne: null,

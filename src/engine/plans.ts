@@ -50,6 +50,34 @@ export function compterRoles(plan: Plan): Partial<Record<RoleId, number>> {
   return compte;
 }
 
+/**
+ * Cartes qui remplacent l'ancienne carte « Alpha » dans les salles enregistrées avant décembre 2026,
+ * dans l'ordre de préférence : un Pèlerin, sinon un rôle simple dont il reste une carte.
+ */
+const REMPLACANTS_ALPHA: RoleId[] = [
+  'pelerin', 'instinct', 'courtisane', 'sacrifie', 'enchanteur', 'bourreau', 'usurpateur', 'inquisiteur',
+  'medium', 'augure', 'sainte', 'devoue', 'vipere', 'main-noire', 'protecteur', 'oracle',
+];
+
+/**
+ * L'Alpha était une carte posée sur un siège ; c'est maintenant un statut élu par le village.
+ * Une salle enregistrée (ou partagée) avant ce changement peut encore avoir un siège « alpha » :
+ * on lui donne un Pèlerin, ou un rôle simple encore libre si les 10 Pèlerins sont déjà posés.
+ * Les autres salles sont renvoyées telles quelles.
+ */
+export function sansCarteAlpha(plan: Plan): Plan {
+  const estAlpha = (s: Siege) => (s.role as string) === 'alpha';
+  if (!plan.sieges.some(estAlpha)) return plan;
+  const compte = compterRoles(plan);
+  const sieges = plan.sieges.map((s) => {
+    if (!estAlpha(s)) return s;
+    const role = REMPLACANTS_ALPHA.find((r) => (compte[r] ?? 0) < ROLES[r].cartes) ?? 'pelerin';
+    compte[role] = (compte[role] ?? 0) + 1;
+    return { ...s, role };
+  });
+  return { ...plan, sieges };
+}
+
 /** Vérifie qu'un plan est jouable. Renvoie la liste des erreurs (vide = OK). */
 export function validerPlan(plan: Plan): string[] {
   const erreurs: string[] = [];

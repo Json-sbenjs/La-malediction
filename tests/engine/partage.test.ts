@@ -13,7 +13,7 @@ function graine(n: number): () => number {
 // Une composition faite à la main (pas la conseillée), toutes cartes respectées : le partage marche aussi avec.
 const COMPOSITION_30: Composition = {
   spectre: 6, pelerin: 10, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1,
-  courtisane: 1, instinct: 1, alpha: 1, sacrifie: 1, bourreau: 1, enchanteur: 1, usurpateur: 1, inquisiteur: 1,
+  courtisane: 1, instinct: 1, augure: 1, sacrifie: 1, bourreau: 1, enchanteur: 1, usurpateur: 1, inquisiteur: 1,
 };
 
 function salle(nb: number, nom = 'Salle des fêtes', forme: Forme = 'ovale') {
@@ -66,6 +66,14 @@ describe('partage d’une salle (QR code)', () => {
   it('refuse un rôle inconnu', () => {
     const faux = btoa(JSON.stringify({ v: 1, s: 'X', r: ['dragon'], p: [0, 0] })).replace(/=+$/, '');
     expect(() => decoderPlan(faux)).toThrow('Rôle inconnu');
+  });
+
+  it("une salle partagée quand l'Alpha était une carte : le siège « alpha » devient un Pèlerin", () => {
+    const roles = ['alpha', 'spectre', 'spectre', 'oracle', 'pelerin', 'pelerin', 'pelerin', 'pelerin'];
+    const ancien = btoa(JSON.stringify({ v: 1, s: 'X', r: roles, p: roles.flatMap(() => [500, 500]) })).replace(/=+$/, '');
+    const plan = decoderPlan(ancien);
+    expect(plan.sieges[0].role).toBe('pelerin');
+    expect(plan.sieges.map((s) => s.role)).not.toContain('alpha');
   });
 });
 

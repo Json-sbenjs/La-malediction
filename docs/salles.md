@@ -14,6 +14,9 @@ Une **salle** est un plan préparé à l'avance : un nom, un nombre de joueurs, 
    Les sièges restent groupés (écart de 18 % au plus) et tiennent au-dessus du pupitre ; à partir de 27 joueurs, les colonnes
    descendent jusqu'en bas et le pupitre se glisse entre elles, pour que deux sièges ne se touchent pas (`enRangees` dans `src/engine/generateur.ts`).
 2. Composition des rôles (conseillée au départ, modifiable). Les compositions conseillées sont pensées pour des débutants : voir `compositions.md`.
+   L'**Alpha** n'apparaît pas dans la liste, ni ici ni dans « Modifier la salle » : c'est un statut élu par le village, pas une carte.
+   Une salle enregistrée ou partagée avant ce changement qui avait un siège « Alpha » le reçoit en Pèlerin
+   (ou en rôle simple encore libre si les 10 Pèlerins sont pris) : `sansCarteAlpha` dans `src/engine/plans.ts`.
 3. « Tirer les rôles » : les rôles sont tirés au hasard sur les sièges, disposés selon la forme.
 4. Retouches :
    - **Toucher deux sièges** échange leurs rôles.
