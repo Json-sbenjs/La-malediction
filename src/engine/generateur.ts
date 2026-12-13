@@ -6,13 +6,14 @@ import type { RoleId } from './types';
 
 export type Composition = Partial<Record<RoleId, number>>;
 
-/** Forme de la salle : tour de table, table rectangulaire, tables en U. */
-export type Forme = 'ovale' | 'rectangle' | 'u';
+/** Forme de la salle : tour de table, table rectangulaire, tables en U, deux rangées face à face. */
+export type Forme = 'ovale' | 'rectangle' | 'u' | 'rangees';
 
 export const FORMES: { id: Forme; nom: string }[] = [
   { id: 'ovale', nom: 'Tour de table' },
   { id: 'rectangle', nom: 'Table rectangulaire' },
   { id: 'u', nom: 'Tables en U' },
+  { id: 'rangees', nom: 'Deux rangées face à face' },
 ];
 
 /** Nombre total de cartes disponibles : le plus grand plan possible avec les rôles codés. */
@@ -109,8 +110,7 @@ export function compositionConseillee(nbJoueurs: number): Composition | null {
 /** Points d'un chemin, en coordonnées réelles (la salle fait 4 × 3). */
 type Point = { x: number; y: number };
 
-const CHEMINS: Record<Forme, { points: Point[]; ferme: boolean }> = {
-  ovale: { points: [], ferme: true }, // calculé à part (ellipse)
+const CHEMINS: Record<'rectangle' | 'u', { points: Point[]; ferme: boolean }> = {
   rectangle: {
     points: [{ x: 0.5, y: 0.45 }, { x: 3.5, y: 0.45 }, { x: 3.5, y: 2.55 }, { x: 0.5, y: 2.55 }],
     ferme: true,
@@ -155,14 +155,65 @@ function ellipse(): Point[] {
   });
 }
 
-/** Positions des sièges (en % du plan), siège 1 en haut à gauche, dans le sens des aiguilles d'une montre. */
+// Deux rangées face à face (en % du plan) : deux colonnes proches du centre, les joueurs se font face,
+// le pupitre du MJ en bout de table, en bas. Repris des salles « univ lorraine » (10) et « Partie CEGEE » (16).
+const RANGEES = {
+  gauche: 39,
+  droite: 61,
+  /** D'habitude, les sièges tiennent entre y = 0 et y = 88 : en dessous, la place du pupitre. */
+  hauteur: 88,
+  /**
+   * Salle pleine (à partir de 27 joueurs) : les colonnes descendent jusqu'en bas (y = 100) et le pupitre
+   * se glisse entre elles, pour garder au moins `ecartMin` entre deux sièges d'une colonne.
+   */
+  hauteurMax: 100,
+  /** Écart minimal entre deux sièges d'une colonne : ils ne se touchent pas, sur l'iPad comme sur PC. */
+  ecartMin: 7.2,
+  /** Écart maximal entre deux sièges d'une colonne, pour qu'ils restent groupés comme autour d'une table. */
+  ecartMax: 18,
+  pupitre: { x: 50, y: 98 },
+};
+
+/**
+ * Deux rangées face à face. Siège 1 en haut à gauche ; on fait le tour de la table :
+ * on descend la colonne de gauche, puis on remonte celle de droite.
+ * Nombre impair : la colonne de gauche a un siège de plus, seul au bout côté MJ.
+ */
+function enRangees(n: number): Siege['position'][] {
+  const lignes = Math.ceil(n / 2);
+  const aDroite = n - lignes;
+  const intervalles = Math.max(1, lignes - 1);
+  const hauteur = RANGEES.hauteur / intervalles >= RANGEES.ecartMin ? RANGEES.hauteur : RANGEES.hauteurMax;
+  const ecart = Math.min(RANGEES.ecartMax, hauteur / intervalles);
+  const haut = (hauteur - (lignes - 1) * ecart) / 2; // groupe centré dans la hauteur
+  const y = (ligne: number) => Math.round((haut + ligne * ecart) * 10) / 10;
+  const gauche = Array.from({ length: lignes }, (_, i) => ({ x: RANGEES.gauche, y: y(i) }));
+  const droite = Array.from({ length: aDroite }, (_, i) => ({ x: RANGEES.droite, y: y(aDroite - 1 - i) }));
+  return [...gauche, ...droite];
+}
+
+/**
+ * Positions des sièges (en % du plan), siège 1 en haut à gauche, puis tout autour de la table
+ * (sens des aiguilles d'une montre pour le tour de table et la table rectangulaire ;
+ * on descend à gauche puis on remonte à droite pour les tables en U et les deux rangées).
+ */
 export function disposer(forme: Forme, n: number): Siege['position'][] {
+  if (forme === 'rangees') return enRangees(n);
   const reels =
     forme === 'ovale'
       ? lelongDe(ellipse(), true, n) // même distance entre deux sièges tout autour
       : lelongDe(CHEMINS[forme].points, CHEMINS[forme].ferme, n);
 
   return reels.map((p) => ({ x: Math.round((p.x / 4) * 1000) / 10, y: Math.round((p.y / 3) * 1000) / 10 }));
+}
+
+/**
+ * Place du pupitre du MJ quand on crée la salle (le MJ peut ensuite le déplacer).
+ * Deux rangées : en bout de table, en bas au milieu. Autres formes : l'endroit le plus libre
+ * (le centre du tour de table et de la table rectangulaire, l'intérieur du U).
+ */
+export function pupitreParDefaut(forme: Forme, positions: Siege['position'][]): Siege['position'] {
+  return forme === 'rangees' ? { ...RANGEES.pupitre } : endroitLePlusLibre(positions);
 }
 
 /** Mélange de Fisher-Yates. `alea` renvoie un nombre dans [0, 1[ (Math.random par défaut). */
@@ -206,7 +257,7 @@ export function genererPlan({ salle, forme, composition, alea, positions: gardee
     salle: nom,
     nbJoueurs: tires.length,
     sieges: tires.map((role, i) => ({ numero: i + 1, role, position: positions[i] })),
-    pupitre: pupitre ?? endroitLePlusLibre(positions),
+    pupitre: pupitre ?? pupitreParDefaut(forme, positions),
   };
   const erreurs = validerPlan(plan);
   if (erreurs.length > 0) throw new Error(erreurs.join(' ; '));

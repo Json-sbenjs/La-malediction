@@ -66,7 +66,7 @@ Les 28 illustrations des cartes (groupe d'assets **Illustrations**), en 512 × 5
 
 Sur une tablette en paysage, la salle descend jusqu'en bas de l'écran pendant la partie (elle n'est plus en 4:3, voir `docs/tablette.md`) ; « Salle sur mesure » et « Modifier la salle » la montrent à la même taille. Ailleurs, elle reste en 4:3.
 
-Les sièges suivent le plan de la salle (tour de table, table rectangulaire, tables en U) et rétrécissent quand la salle se remplit :
+Les sièges suivent le plan de la salle (tour de table, table rectangulaire, tables en U, deux rangées face à face) et rétrécissent quand la salle se remplit :
 - **jusqu'à 10 joueurs** : numéro, vignette, prénom, rôle et état ;
 - **de 11 à 15 joueurs** : le prénom remplace le nom du rôle (la vignette montre le rôle) ;
 - **16 joueurs et plus** : vignette et numéro côte à côte, une seule ligne de texte. C'est la seule exception à la taille minimale de 14px : la légende peut descendre jusqu'à 11px pour que les sièges ne se chevauchent pas (12px sur tablette en paysage, où la salle est plus haute) ;
