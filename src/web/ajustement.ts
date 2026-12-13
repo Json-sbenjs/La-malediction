@@ -2,6 +2,7 @@
 // Il ressemble à l'écran « Salle sur mesure » (mêmes compteurs de rôles, même aperçu du plan),
 // mais part de la salle choisie : on ne retire ou n'ajoute que ce qui change, les autres sièges restent en place.
 // « Valider la salle » enregistre les changements : la salle modifiée remplace la salle de base (remplacerSalle).
+// Le nom de la salle se change aussi ici (champ « Nom de la salle »).
 // Les règles (limites, cartes disponibles, plan valide) sont dans src/engine/ajustement.ts.
 import {
   MAX_JOUEURS,
@@ -28,6 +29,8 @@ export interface EtatAjustement {
   prevu: Plan;
   /** Salle en cours de modification. */
   plan: Plan;
+  /** Nom de la salle tel que tapé par le MJ (au départ, celui de la salle de base). */
+  nom: string;
   /** Nombre de joueurs voulu : il faut autant de rôles. */
   nbVise: number;
   /** Premier siège touché pour un échange de rôles. */
@@ -43,6 +46,7 @@ export function nouvelAjustement(prevu: Plan, prenoms: string[]): EtatAjustement
   return {
     prevu,
     plan: structuredClone(prevu),
+    nom: prevu.salle,
     nbVise: prevu.nbJoueurs,
     siegeChoisi: null,
     prenoms: [...prenoms],
@@ -79,8 +83,9 @@ export function ecranAjustement(a: EtatAjustement): string {
     </header>
     <main class="generateur">
       <section class="carte">
-        <h2>Salle</h2>
-        <p>${echapper(a.prevu.salle)} <span class="max">— actuellement ${a.prevu.nbJoueurs} joueurs</span></p>
+        <h2>Nom de la salle</h2>
+        <input class="champ" data-aj-salle value="${echapper(a.nom)}" placeholder="ex. Salle des fêtes" autocomplete="off" aria-label="Nom de la salle">
+        <p class="max">Actuellement « ${echapper(a.prevu.salle)} » à ${a.prevu.nbJoueurs} joueurs</p>
 
         <h2>Nombre de joueurs</h2>
         <div class="compteur grand">
@@ -118,7 +123,9 @@ export function ecranAjustement(a: EtatAjustement): string {
         ${bouton('Valider la salle', `data-aj-valider ${pret ? '' : 'disabled'}`, 'principal')}
       </div>
       <p class="max">Valider enregistre les changements : « ${echapper(a.prevu.salle)} » à ${a.prevu.nbJoueurs} joueurs
-        ${a.plan.nbJoueurs === a.prevu.nbJoueurs ? 'est mise à jour' : `est remplacée par la salle à ${a.plan.nbJoueurs} joueurs`}.</p>
+        ${a.plan.nbJoueurs === a.prevu.nbJoueurs ? 'est mise à jour' : `est remplacée par la salle à ${a.plan.nbJoueurs} joueurs`}${
+          a.nom.trim() && a.nom.trim() !== a.prevu.salle ? ` et renommée « ${echapper(a.nom.trim())} »` : ''
+        }.</p>
     </main>`;
 }
 
@@ -129,7 +136,14 @@ export function clicAjustement(a: EtatAjustement, d: DOMStringMap): ResultatAjus
   a.erreur = null;
   try {
     if (d.ajFermer !== undefined) return { type: 'fermer' };
-    if (d.ajValider !== undefined && ajustementPret(a)) return { type: 'valider' };
+    if (d.ajValider !== undefined && ajustementPret(a)) {
+      if (!a.nom.trim()) {
+        a.erreur = 'Donne un nom à la salle';
+        return null;
+      }
+      a.plan = { ...a.plan, salle: a.nom.trim() };
+      return { type: 'valider' };
+    }
 
     if (d.ajNb !== undefined) {
       a.nbVise = Math.min(MAX_JOUEURS, Math.max(MIN_JOUEURS, a.nbVise + Number(d.ajNb)));
@@ -153,6 +167,7 @@ export function clicAjustement(a: EtatAjustement, d: DOMStringMap): ResultatAjus
       a.siegeChoisi = null;
     } else if (d.ajReinitialiser !== undefined) {
       a.plan = structuredClone(a.prevu);
+      a.nom = a.prevu.salle;
       a.nbVise = a.prevu.nbJoueurs;
       a.prenoms = [...a.prenomsPrevus];
       a.siegeChoisi = null;

@@ -170,4 +170,29 @@ describe('valider la salle modifiée : elle remplace la salle de base', () => {
     expect(apres.map((p) => p.id)).toEqual(['Clown-13']);
     expect(apres[0].sieges).toEqual(modifiee.sieges);
   });
+
+  it('renommer la salle : elle prend le nouveau nom, l\'ancienne disparaît', () => {
+    const modifiee = { ...retirerRole(retirerRole(salle15, 'augure').plan, 'medium').plan, salle: '  Chapiteau ' };
+    const apres = remplacerSalle([autre, salle15], salle15, modifiee);
+    expect(apres.map((p) => p.id)).toEqual(['Grange-12', 'Chapiteau-13']);
+    expect(apres[1]).toMatchObject({ salle: 'Chapiteau', nbJoueurs: 13 });
+  });
+
+  it('renommer sans changer le nombre de joueurs : la salle est simplement renommée', () => {
+    const apres = remplacerSalle([salle15], salle15, { ...salle15, salle: 'Chapiteau' });
+    expect(apres.map((p) => p.id)).toEqual(['Chapiteau-15']);
+  });
+
+  it('renommer vers une salle qui existe déjà à ce nombre de joueurs : elle est écrasée', () => {
+    // salle15 moins 3 rôles = 12 joueurs, comme la « Grange » à 12.
+    const a12 = retirerRole(retirerRole(retirerRole(salle15, 'augure').plan, 'medium').plan, 'pelerin').plan;
+    const apres = remplacerSalle([autre, salle15], salle15, { ...a12, salle: 'Grange' });
+    expect(apres.map((p) => p.id)).toEqual(['Grange-12']);
+    expect(apres[0].sieges).toEqual(a12.sieges);
+  });
+
+  it('nom vide : on garde l\'ancien nom', () => {
+    const apres = remplacerSalle([salle15], salle15, { ...salle15, salle: '   ' });
+    expect(apres.map((p) => p.id)).toEqual(['Clown-15']);
+  });
 });

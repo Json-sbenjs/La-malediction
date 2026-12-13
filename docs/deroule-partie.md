@@ -15,6 +15,7 @@ La nuit comme le jour, le bouton **« Event »** donne un pouvoir aux morts (§ 
    Il peut aussi utiliser la **salle sur mesure** : composition conseillée, forme de la salle (tour de table, table rectangulaire, U) et tirage des rôles.
    **Modifier la salle** (le groupe annoncé à 15 arrive à 13 ou à 16) : bouton « ✏️ Modifier la salle » sur l'écran de choix.
    L'écran ressemble à « Salle sur mesure » (mêmes compteurs et même aperçu, `src/web/composants-salle.ts`), mais part de la salle choisie :
+   - **Nom de la salle** : prérempli avec le nom actuel, modifiable (vide, « Valider » refuse : « Donne un nom à la salle ») ;
    - **Nombre de joueurs** (− / +, de 8 à 30) ;
    - **Rôles `total / joueurs`** : « − » retire le siège de ce rôle qui a le plus grand numéro (les sièges suivants sont renumérotés, les prénoms suivent),
      « + » ajoute un siège de ce rôle à une place libre. La Trinité et les Doubles s'ajoutent et se retirent en entier ;
@@ -23,7 +24,8 @@ La nuit comme le jour, le bouton **« Event »** donne un pouvoir aux morts (§ 
    puis l'écart avec la composition conseillée : rôles en trop et rôles manquants (de 8 à 30, voir `compositions.md`).
    « Valider la salle » n'est possible qu'avec autant de rôles que de joueurs et un plan valide (`validerPlan`).
    **Valider enregistre les changements et remplace la salle de base** (`remplacerSalle`) : « Clown » à 15 devient « Clown » à 13,
-   la salle à 15 n'apparaît plus et celle à 13 est sélectionnée. Si une autre salle « Clown » à 13 existait déjà, l'appli demande avant de l'écraser.
+   la salle à 15 n'apparaît plus et celle à 13 est sélectionnée. Renommée « Chapiteau », elle devient « Chapiteau » à 13 et « Clown » à 15 disparaît.
+   Si une autre salle du même nom (le nouveau) et du même nombre de joueurs existait déjà, l'appli demande avant de l'écraser.
    Un plan écrit dans le code n'est pas effacé : il est caché (`localStorage`, clé `malediction:plans-remplaces`) et la salle modifiée prend sa place.
    « Annuler les changements » (dans l'écran) ou « Annuler » (en haut) ne touchent pas à la salle de base.
 2. Prénoms des joueurs : facultatifs.

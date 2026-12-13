@@ -129,11 +129,13 @@ function memePlace(a: Plan, b: Plan): boolean {
 
 /**
  * « Valider la salle » : la salle modifiée remplace la salle de base.
+ * Le nom est celui de la salle modifiée (le MJ peut la renommer) ; vide, on garde l'ancien nom.
  * Renvoie la nouvelle liste de salles : l'ancienne est retirée, ainsi qu'une autre salle
- * du même nom au nouveau nombre de joueurs (l'interface demande avant de l'écraser).
+ * du nouveau nom au nouveau nombre de joueurs (l'interface demande avant de l'écraser).
  * L'identifiant suit le nom et le nombre de joueurs (`Salle-13`).
  */
 export function remplacerSalle(plans: Plan[], ancienne: Plan, modifiee: Plan): Plan[] {
-  const nouvelle: Plan = { ...modifiee, salle: ancienne.salle, id: `${ancienne.salle}-${modifiee.nbJoueurs}` };
+  const nom = modifiee.salle.trim() || ancienne.salle;
+  const nouvelle: Plan = { ...modifiee, salle: nom, id: `${nom}-${modifiee.nbJoueurs}` };
   return [...plans.filter((p) => !memePlace(p, ancienne) && !memePlace(p, nouvelle)), nouvelle];
 }

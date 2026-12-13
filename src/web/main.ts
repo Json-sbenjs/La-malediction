@@ -1080,30 +1080,34 @@ function valider(): void {
 
 /**
  * « Valider la salle » : les changements sont enregistrés et la salle modifiée remplace la salle de base
- * (ex. « Clown » à 15 devient « Clown » à 13). Elle est sélectionnée sur l'écran de choix.
+ * (ex. « Clown » à 15 devient « Clown » à 13, ou « Grange » si le MJ l'a renommée). Elle est sélectionnée sur l'écran de choix.
  * Renvoie false si le MJ refuse d'écraser une autre salle du même nom (on reste dans l'écran).
  */
 function finirModifSalle(a: EtatAjustement): boolean {
   const ancienne = a.prevu;
+  const nom = a.plan.salle;
   const nb = a.plan.nbJoueurs;
-  const autre = nb !== ancienne.nbJoueurs && tousLesPlans().some((p) => p.salle === ancienne.salle && p.nbJoueurs === nb);
-  if (autre && !confirm(`Il existe déjà une salle « ${ancienne.salle} » à ${nb} joueurs. La remplacer par celle-ci ?`)) {
+  const memeSalle = nom === ancienne.salle && nb === ancienne.nbJoueurs;
+  const autre = !memeSalle && tousLesPlans().some((p) => p.salle === nom && p.nbJoueurs === nb);
+  if (autre && !confirm(`Il existe déjà une salle « ${nom} » à ${nb} joueurs. La remplacer par celle-ci ?`)) {
     return false;
   }
   // Plans du code (ancienne salle, ou autre salle écrasée) : on les cache, ils ne s'effacent pas.
   for (const p of PLANS.length > 0 ? PLANS : PLANS_DEMO) {
-    const touche = p.salle === ancienne.salle && (p.nbJoueurs === ancienne.nbJoueurs || p.nbJoueurs === nb);
+    const touche =
+      (p.salle === ancienne.salle && p.nbJoueurs === ancienne.nbJoueurs) || (p.salle === nom && p.nbJoueurs === nb);
     if (touche && !plansRemplaces.includes(p.id)) plansRemplaces = [...plansRemplaces, p.id];
   }
   plansPerso = remplacerSalle(plansPerso, ancienne, a.plan);
   ecrirePlansPerso();
-  ui.salle = ancienne.salle;
+  ui.salle = nom;
   ui.nbJoueurs = nb;
   ui.prenoms = a.prenoms;
+  const renommee = nom !== ancienne.salle ? ` (anciennement « ${ancienne.salle} »)` : '';
   ui.info =
     nb === ancienne.nbJoueurs
-      ? `Salle « ${ancienne.salle} » enregistrée.`
-      : `Salle « ${ancienne.salle} » enregistrée à ${nb} joueurs (au lieu de ${ancienne.nbJoueurs}).`;
+      ? `Salle « ${nom} » enregistrée${renommee}.`
+      : `Salle « ${nom} » enregistrée à ${nb} joueurs (au lieu de ${ancienne.nbJoueurs})${renommee}.`;
   ui.modifSalle = null;
   return true;
 }
@@ -1321,6 +1325,7 @@ app.addEventListener('input', (evt) => {
   const el = evt.target as HTMLInputElement;
   if (el.dataset.prenom !== undefined) ui.prenoms[Number(el.dataset.prenom)] = el.value;
   if (el.dataset.genSalle !== undefined && ui.generateur) ui.generateur.salle = el.value;
+  if (el.dataset.ajSalle !== undefined && ui.modifSalle) ui.modifSalle.nom = el.value;
 });
 
 // ─── Tablette : écran allumé, appli installable et hors ligne ─────────
