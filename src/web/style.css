@@ -42,9 +42,12 @@
      (« black-translucent » dans index.html). 20 pt sur un iPad à bouton d'accueil, 0 ailleurs. */
   --haut-ecran: env(safe-area-inset-top, 0px);
 
-  /* Taille de la salle, la même partout (docs/tablette.md). Si on la change, changer aussi aspect-ratio dans .salle. */
+  /* Taille de la salle à l'échelle 1 : celle de l'iPad 8 en paysage (docs/tablette.md).
+     Si on la change, changer aussi SALLE dans src/web/echelle-salle.ts. */
   --salle-largeur: 712px;
   --salle-hauteur: 713px;
+  /* --echelle-salle est calculée d'après l'écran par src/web/echelle-salle.ts (1 sur l'iPad 8 en paysage). */
+  --salle-largeur-ecran: calc(var(--salle-largeur) * var(--echelle-salle, 1));
 
   color-scheme: dark;
 }
@@ -184,13 +187,14 @@ button:disabled { opacity: 0.4; cursor: default; }
 .partie {
   display: grid;
   gap: var(--espace-6);
-  /* Une colonne : la salle (712 pt de large au plus) et le panneau dessous, centrés. */
-  grid-template-columns: minmax(0, var(--salle-largeur));
+  /* Une colonne : la salle et le panneau dessous, à la largeur de la salle, centrés. */
+  grid-template-columns: var(--salle-largeur-ecran);
   justify-content: center;
   padding: var(--espace-4) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-8) max(var(--espace-4), env(safe-area-inset-left));
 }
 @media (min-width: 900px) {
-  .partie { grid-template-columns: minmax(0, var(--salle-largeur)) 380px; align-items: start; }
+  /* Marge du bas de 16 : la salle tient pile sous la barre du haut (calcul de echelleSalle). */
+  .partie { grid-template-columns: var(--salle-largeur-ecran) 380px; align-items: start; padding-bottom: max(var(--espace-4), env(safe-area-inset-bottom)); }
   /* Le panneau reste à l'écran à côté de la salle ; s'il est trop long, il défile dans sa colonne. */
   .panneau {
     position: sticky;
@@ -201,23 +205,24 @@ button:disabled { opacity: 0.4; cursor: default; }
   }
 }
 
-/* Tablette en paysage (iPad 8 : 1080 × 810 pt). Panneau plus étroit pour que la salle garde ses 712 pt de large :
-   1080 = marges (2 × 16) + salle (712) + écart (16) + panneau (320). Voir docs/tablette.md. */
+/* Tablette en paysage (iPad 8 : 1080 × 810 pt). Panneau plus étroit pour que la salle ait ses 712 pt de large :
+   1080 = marges (2 × 16) + salle (712) + écart (16) + panneau (320). Voir docs/tablette.md et echelle-salle.ts. */
 @media (min-width: 900px) and (max-width: 1199px) {
-  .partie { grid-template-columns: minmax(0, var(--salle-largeur)) 320px; gap: var(--espace-4); }
+  .partie { grid-template-columns: var(--salle-largeur-ecran) 320px; gap: var(--espace-4); }
   /* Illustration un peu réduite : la règle du rôle et le bouton tiennent à l'écran pendant l'explication. */
   .partie .panneau .illustration { width: min(200px, 100%); }
 }
 
 /* ── Salle ───────────────────────────────────────── */
-/* La salle a la même taille sur tous les appareils et dans tous les écrans (partie, « Salle sur mesure »,
-   « Modifier la salle ») : 712 × 713 pt (--salle-largeur × --salle-hauteur). Le MJ place les sièges sur le plan
-   tel qu'il le verra en jouant, quel que soit l'appareil où la salle a été créée.
-   Seule exception : un écran trop étroit pour 712 pt (téléphone) ; la salle rétrécit alors en gardant ses proportions. */
+/* La salle est dessinée une seule fois, à 712 × 713 pt (--salle-largeur × --salle-hauteur) : sa taille sur l'iPad 8
+   en paysage. Sur les autres écrans, elle est agrandie ou réduite d'un bloc (sièges, textes, vignettes, pupitre)
+   par --echelle-salle (src/web/echelle-salle.ts) : le plan a le même aspect sur PC et sur tablette, et la même taille
+   dans « Salle sur mesure », « Modifier la salle » et pendant la partie. Ne pas changer sa taille ailleurs. */
 .salle {
   position: relative;
-  width: min(var(--salle-largeur), 100%);
-  aspect-ratio: 712 / 713; /* = --salle-largeur / --salle-hauteur */
+  width: var(--salle-largeur);
+  height: var(--salle-hauteur);
+  zoom: var(--echelle-salle, 1);
   flex: none;
   justify-self: center;
   align-self: center;
@@ -406,7 +411,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 /* ── Générateur de salle ─────────────────────────── */
 .generateur {
-  max-width: 900px;
+  /* Assez large pour la salle à son échelle (grand écran) : marges de la page et de la carte (4 × 16). */
+  max-width: max(900px, calc(var(--salle-largeur-ecran) + 4 * var(--espace-4)));
   margin: 0 auto;
   padding: calc(var(--espace-4) + var(--haut-ecran)) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-8) max(var(--espace-4), env(safe-area-inset-left));
   display: flex;

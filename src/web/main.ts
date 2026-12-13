@@ -55,6 +55,7 @@ import { densite } from './densite';
 import { SI_PAS_D_IMAGE, icone } from './images';
 import { arreterScan, demarrerScan, ecranPartage, ecranScanner, lienDePartage } from './partage';
 import { PLANS_DEMO } from './plans-demo';
+import { suivreEchelleSalle } from './echelle-salle';
 import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/500.css';
 import '@fontsource/eb-garamond/600.css';
@@ -1349,6 +1350,7 @@ function importerDepuisLien(): void {
   history.replaceState(null, '', location.pathname + location.search);
 }
 
+suivreEchelleSalle();
 restaurer();
 importerDepuisLien();
 afficher();
