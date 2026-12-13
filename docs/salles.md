@@ -30,6 +30,9 @@ Règles des positions :
 - « Mélanger à nouveau » tire de nouveaux rôles **sans bouger** les sièges déplacés à la main.
 - Changer la **forme** ou le **nombre de joueurs** oublie les déplacements : on repart de la disposition de la forme.
 - La correspondance entre position et écran est la même partout (`.siege` dans `style.css`, et `versPlan` dans `src/web/deplacement.ts` qui fait l'inverse).
+- La salle est la **même sur tous les appareils, à l'échelle** : 712 × 713 pt sur l'iPad 8 en paysage, agrandie ou réduite
+  d'un bloc ailleurs (sièges et textes compris), et de la même taille dans « Salle sur mesure », « Modifier la salle »
+  et pendant la partie. Une salle créée sur PC a le même aspect sur l'iPad (détail dans `tablette.md`).
 
 ## Le pupitre du MJ (point de repère)
 
