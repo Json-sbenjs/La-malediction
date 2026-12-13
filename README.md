@@ -26,6 +26,8 @@ npm test
 
 ### Sur l'iPad
 
+L'appli est réglée pour l'iPad 8e génération du MJ (810 × 1080 pt) : dimensions et test de mise en page dans `docs/tablette.md`.
+
 - **En local** (même Wi-Fi) : `npm run dev -- --host`, puis ouvrir l'adresse « Network » affichée dans Safari.
 - **En ligne** : chaque push sur `main` publie l'appli sur GitHub Pages (`.github/workflows/pages.yml`).
   À activer une fois dans GitHub : *Settings → Pages → Source : GitHub Actions*.

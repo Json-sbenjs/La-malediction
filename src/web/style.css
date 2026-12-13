@@ -38,6 +38,10 @@
   --ombre-carte: 0 8px 24px rgba(0, 0, 0, 0.5);
   --halo-eveil: 0 0 0 3px var(--eveil);
 
+  /* Appli installée sur l'iPad : la barre d'état (heure, batterie) passe par-dessus la page
+     (« black-translucent » dans index.html). 20 pt sur un iPad à bouton d'accueil, 0 ailleurs. */
+  --haut-ecran: env(safe-area-inset-top, 0px);
+
   color-scheme: dark;
 }
 
@@ -121,7 +125,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .choix {
   max-width: 760px;
   margin: 0 auto;
-  padding: var(--espace-8) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-8) max(var(--espace-4), env(safe-area-inset-left));
+  padding: calc(var(--espace-8) + var(--haut-ecran)) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-8) max(var(--espace-4), env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: var(--espace-4);
@@ -161,7 +165,7 @@ button:disabled { opacity: 0.4; cursor: default; }
   justify-content: space-between;
   align-items: center;
   gap: var(--espace-4);
-  padding: var(--espace-2) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-2) max(var(--espace-4), env(safe-area-inset-left));
+  padding: calc(var(--espace-2) + var(--haut-ecran)) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-2) max(var(--espace-4), env(safe-area-inset-left));
   background: var(--surface);
   border-bottom: 1px solid var(--filet);
   position: sticky;
@@ -180,7 +184,53 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 @media (min-width: 900px) {
   .partie { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
-  .panneau { position: sticky; top: 76px; }
+  .panneau { position: sticky; top: calc(76px + var(--haut-ecran)); }
+}
+
+/* Tablette en paysage (iPad 8 : 1080 × 810 pt). Panneau plus étroit pour agrandir la salle :
+   à 30 joueurs, un siège passe de 40 à 44 pt de large, la taille minimale conseillée pour le doigt (voir docs/tablette.md). */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .partie { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--espace-4); }
+  /* Illustration un peu réduite : la règle du rôle et le bouton tiennent à l'écran pendant l'explication. */
+  .partie .panneau .illustration { width: min(200px, 100%); }
+}
+
+/* Tablette en paysage : l'écran de partie tient pile dans l'écran et la salle descend jusqu'en bas.
+   La salle perd son format 4:3 et prend toute la hauteur libre (712 × 713 pt sur l'iPad 8 au lieu de 712 × 534) :
+   les sièges restent aussi larges mais s'écartent en hauteur, donc plus lisibles.
+   Le panneau garde sa hauteur et défile dans sa colonne s'il est trop long (voir docs/tablette.md). */
+@media (min-width: 900px) and (max-width: 1199px) and (orientation: landscape) {
+  #app:has(> .partie) { display: flex; flex-direction: column; height: 100svh; }
+  #app > .partie {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    padding-bottom: max(var(--espace-4), env(safe-area-inset-bottom));
+  }
+  #app > .partie > .salle { aspect-ratio: auto; height: 100%; }
+  #app > .partie > .panneau {
+    position: static;
+    align-self: start;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* « Salle sur mesure » et « Modifier la salle » montrent la salle à la taille exacte de la partie (712 × 713 pt sur l'iPad 8) :
+     on place les sièges sur le plan tel que le MJ le verra en jouant.
+     Largeur : l'écran moins le panneau (320) et les marges (3 × 16).
+     Hauteur : l'écran moins la barre d'état, la barre du haut (65 = bouton de 48 + marges de 2 × 8 + filet de 1) et les marges (2 × 16). */
+  .generateur .salle {
+    width: calc(100vw - 320px - 3 * var(--espace-4));
+    height: calc(100svh - var(--haut-ecran) - 65px - 2 * var(--espace-4));
+    aspect-ratio: auto;
+    align-self: center;
+  }
+  /* La hauteur gagnée sert aux salles chargées : sièges plus hauts, légende un peu plus grande et lignes moins collées
+     (pendant la partie comme dans les écrans de création et de modification de la salle). */
+  :is(.partie, .generateur) .salle.tres-dense .siege { padding: 4px 2px 5px; row-gap: 2px; font-size: 12px; line-height: 1.15; }
+  :is(.partie, .generateur) .salle.comble .siege { padding: 3px 2px 3px; row-gap: 1px; font-size: 12px; line-height: 1.05; }
+  :is(.partie, .generateur) .salle.comble .siege .num { font-size: 15px; }
 }
 
 .salle {
@@ -350,11 +400,27 @@ button:disabled { opacity: 0.4; cursor: default; }
 .victoire.spectres { color: var(--sang); }
 .classement { margin: 0; padding-left: 1.2rem; font-variant-numeric: tabular-nums; }
 
+/* Tablette en portrait (iPad 8 : 810 × 1080 pt) : la salle prend toute la largeur et le panneau passe dessous.
+   L'illustration du rôle devient une vignette à côté de son nom, pour que la consigne et le bouton Valider
+   tiennent à l'écran sous la salle sans faire défiler (voir docs/tablette.md). */
+@media (max-width: 899px) {
+  .panneau {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--espace-4);
+    padding: var(--espace-4);
+  }
+  .panneau > * { grid-column: 1 / -1; }
+  .panneau > .illustration { grid-column: 1; grid-row: span 2; width: 104px; align-self: start; }
+  .panneau > .illustration + .titre-role { grid-column: 2; align-self: end; text-align: left; }
+  .panneau > .illustration + .titre-role + .camp-role { grid-column: 2; align-self: start; text-align: left; margin-top: 0; }
+}
+
 /* ── Générateur de salle ─────────────────────────── */
 .generateur {
   max-width: 900px;
   margin: 0 auto;
-  padding: var(--espace-4) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-8) max(var(--espace-4), env(safe-area-inset-left));
+  padding: calc(var(--espace-4) + var(--haut-ecran)) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-8) max(var(--espace-4), env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: var(--espace-4);
@@ -417,7 +483,7 @@ button.rond { width: 48px; padding: 0; font-size: 22px; }
   align-items: center;
   justify-content: center;
   gap: var(--espace-4);
-  padding: var(--espace-6) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-6) max(var(--espace-4), env(safe-area-inset-left));
+  padding: calc(var(--espace-6) + var(--haut-ecran)) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-6) max(var(--espace-4), env(safe-area-inset-left));
   text-align: center;
 }
 .revelation-qui { margin: 0; color: var(--encre-douce); font-size: 22px; }
@@ -497,7 +563,7 @@ button.pouvoir-morts {
   align-items: center;
   justify-content: center;
   gap: var(--espace-4);
-  padding: var(--espace-6) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-6) max(var(--espace-4), env(safe-area-inset-left));
+  padding: calc(var(--espace-6) + var(--haut-ecran)) max(var(--espace-4), env(safe-area-inset-right)) var(--espace-6) max(var(--espace-4), env(safe-area-inset-left));
   text-align: center;
 }
 .titre-plein-ecran { font-size: 30px; line-height: 1.15; }
