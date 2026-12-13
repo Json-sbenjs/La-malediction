@@ -139,8 +139,9 @@ Les morts continuent de jouer : le MJ peut leur donner un pouvoir à tout moment
 
 ## Écarts encore ouverts
 
-- **FigJam à mettre à jour** (bloqué par la limite d'appels Figma du forfait Starter) : nuit d'explication rôle par rôle, ordre de la Nuit Type ci-dessus, Nécromancien confirmé (à placer après l'Envoûteur), bloc « si l'Oracle en vie » de l'Originel à renommer, Sainte qui « sauve la victime », bloc de l'Adepte (« mentor » et non « modèle »), Usurpateur avant les autres effets, successeur de l'Alpha, Alpha retiré des rôles (c'est un statut élu, pas une carte), Sacrifié, Bourreau, vote rapide, dissolution Trinité / Doubles, Sectaire, test de victoire après la nuit, sections « architecture du code » et « planning » à jour.
+- **FigJam à mettre à jour** (bloqué par la limite d'appels Figma du forfait Starter) : nuit d'explication rôle par rôle, ordre de la Nuit Type ci-dessus, Nécromancien confirmé (à placer après l'Envoûteur), bloc « si l'Oracle en vie » de l'Originel à renommer, Sainte qui « sauve la victime », bloc de l'Adepte (« mentor » et non « modèle »), Usurpateur avant les autres effets, successeur de l'Alpha, Sacrifié, Bourreau, vote rapide, dissolution Trinité / Doubles, Sectaire, test de victoire après la nuit, sections « architecture du code » et « planning » à jour.
 - **FigJam, aussi** : la Sainte qui n'a pas de victime à sauver si elle est protégée ou si c'est l'Augure vue (rang 60), l'écran plein de l'Instinct (rang 40).
+- **FigJam, aussi** : l'Alpha n'est plus une carte (mise en place, nuit d'explication et tableau des rôles : 0 carte, statut élu).
 - **FigJam, aussi** : l'écran « Modifier la salle » avant le lancement (§ 1) et le vote à main levée (§ 6).
 - **FigJam, aussi** : la question « l'Augure a-t-elle été vue ? » (rang 57) et les morts (ils votent les jours pairs, parlent les jours impairs).
 - **FigJam, aussi** : l'event des morts (§ 8) : bouton « Event », les 3 pouvoirs, priorité la nuit, réveil en premier la nuit suivante quand il est lancé le jour.
