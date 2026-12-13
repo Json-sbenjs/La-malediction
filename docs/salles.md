@@ -13,7 +13,8 @@ Une **salle** est un plan préparé à l'avance : un nom, un nombre de joueurs, 
    Nombre impair : la colonne de gauche a un siège de plus, seul au bout côté MJ.
    Les sièges restent groupés (écart de 18 % au plus) et tiennent au-dessus du pupitre ; à partir de 27 joueurs, les colonnes
    descendent jusqu'en bas et le pupitre se glisse entre elles, pour que deux sièges ne se touchent pas (`enRangees` dans `src/engine/generateur.ts`).
-2. Composition des rôles (conseillée au départ, modifiable). Les compositions conseillées sont pensées pour des débutants : voir `compositions.md`.
+2. Composition des rôles (conseillée au départ, modifiable). Les compositions conseillées sont pensées pour des débutants et équilibrées par simulation : voir `compositions.md`.
+   Sous les compteurs, l'appli dit si c'est la composition conseillée (et la part des parties gagnées par le village en simulation), sinon ce qui est en trop et ce qui manque.
    L'**Alpha** n'apparaît pas dans la liste, ni ici ni dans « Modifier la salle » : c'est un statut élu par le village, pas une carte.
    Une salle enregistrée ou partagée avant ce changement qui avait un siège « Alpha » le reçoit en Pèlerin
    (ou en rôle simple encore libre si les 10 Pèlerins sont pris) : `sansCarteAlpha` dans `src/engine/plans.ts`.
@@ -52,6 +53,7 @@ de se situer d'un coup d'œil (« je suis ici, le siège 1 est là »). Carré �
 Si le groupe n'a pas le nombre prévu, pas besoin de recréer une salle : écran de choix → « ✏️ Modifier la salle ».
 Même écran que « Salle sur mesure », mais on part de la salle choisie : on règle le nombre de joueurs, puis les rôles avec − / +
 jusqu'à avoir autant de rôles que de joueurs (détail dans `deroule-partie.md`, § 1).
+L'appli montre l'écart avec la composition conseillée pour le nouveau nombre de joueurs (rôles en trop, rôles manquants) : le MJ s'en sert pour choisir quoi retirer ou ajouter.
 
 « Valider la salle » **enregistre les changements et remplace la salle de base** : « Clown » à 15 devient « Clown » à 13
 (la salle à 15 n'apparaît plus). S'il existait déjà une « Clown » à 13, l'appli demande avant de l'écraser.

@@ -20,7 +20,7 @@ import {
   type Plan,
   type RoleId,
 } from '../engine';
-import { ORDRE_ROLES, apercuSalle, bouton, echapper, ligneRole } from './composants-salle';
+import { ORDRE_ROLES, aideEquilibre, apercuSalle, bouton, echapper, ligneRole } from './composants-salle';
 import { icone } from './images';
 
 export interface EtatAjustement {
@@ -96,6 +96,7 @@ export function ecranAjustement(a: EtatAjustement): string {
         <p class="${conseilles === null || actuels === conseilles ? 'max' : 'attention'}">
           Spectres : ${actuels}${conseilles === null ? '' : ` — conseillé pour ${a.nbVise} joueurs : ${conseilles}`}
         </p>
+        ${aideEquilibre(compte, a.nbVise)}
         <p class="max">« − » retire le siège de ce rôle qui a le plus grand numéro ; « + » ajoute un siège à une place libre.</p>
         <ul class="roles">${lignes}</ul>
       </section>

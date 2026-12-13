@@ -72,6 +72,22 @@ const COMPOSITIONS_DEBUTANTS: Record<number, Composition> = {
   30: { spectre: 6, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, medium: 1, pelerin: 10 },
 };
 
+/**
+ * Part des parties gagnées par le village (en %) avec la composition conseillée,
+ * chez les bots débutants (validation sur 10 000 parties, docs/compositions.md).
+ * Affichée au MJ pour qu'il sache que la composition a été testée.
+ */
+const VILLAGE_GAGNE: Record<number, number> = {
+  8: 46, 9: 51, 10: 48, 11: 48, 12: 51, 13: 51, 14: 48, 15: 52, 16: 46, 17: 51, 18: 48, 19: 50,
+  20: 50, 21: 52, 22: 50, 23: 49, 24: 52, 25: 51, 26: 49, 27: 53, 28: 52, 29: 49, 30: 53,
+};
+
+/**
+ * Tailles où la carte Alpha a été remplacée (Pèlerin, Instinct ou Courtisane) depuis la simulation :
+ * le taux de VILLAGE_GAGNE est celui d'avant, il reste à confirmer en re-simulant (docs/compositions.md, * et **).
+ */
+const TAUX_A_CONFIRMER = new Set([13, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
+
 /** Plus grand nombre de joueurs qui a une composition conseillée (au-delà, le MJ compose lui-même). Aujourd'hui : 30. */
 export const MAX_COMPOSITION_CONSEILLEE = Math.max(...Object.keys(COMPOSITIONS_DEBUTANTS).map(Number));
 
@@ -272,4 +288,51 @@ export function deplacerSiege(plan: Plan, numero: number, position: Siege['posit
     ...plan,
     sieges: plan.sieges.map((s) => (s.numero === numero ? { ...s, position: nouvelle } : s)),
   };
+}
+
+/**
+ * Part des parties gagnées par le village (en %) avec la composition conseillée pour ce nombre de joueurs,
+ * chez les bots débutants. `null` si ce nombre de joueurs n'a pas de composition conseillée ou est hors limites.
+ */
+export function villageGagneConseille(nbJoueurs: number): number | null {
+  return VILLAGE_GAGNE[nbJoueurs] ?? null;
+}
+
+/** Le taux de cette taille a été mesuré avec l'ancienne carte Alpha : c'est une estimation à re-simuler. */
+export function tauxAConfirmer(nbJoueurs: number): boolean {
+  return TAUX_A_CONFIRMER.has(nbJoueurs);
+}
+
+/** Un rôle dont le nombre diffère entre la composition choisie et la composition conseillée. */
+export interface EcartRole {
+  role: RoleId;
+  /** Nombre dans la composition choisie par le MJ. */
+  actuels: number;
+  /** Nombre dans la composition conseillée. */
+  conseilles: number;
+}
+
+/**
+ * Écart entre une composition et la composition conseillée pour ce nombre de joueurs :
+ * les rôles en trop (actuels > conseilles) et ceux qui manquent (actuels < conseilles).
+ * Liste vide : c'est exactement la composition conseillée.
+ * `null` : pas de composition conseillée à ce nombre de joueurs (ou nombre hors limites).
+ * L'appli s'en sert pour informer le MJ, jamais pour choisir les rôles à sa place.
+ */
+export function ecartAvecConseillee(composition: Composition, nbJoueurs: number): EcartRole[] | null {
+  let conseillee: Composition | null;
+  try {
+    conseillee = compositionConseillee(nbJoueurs);
+  } catch {
+    return null; // nombre de joueurs hors des limites
+  }
+  if (!conseillee) return null;
+  const roles = new Set([...Object.keys(composition), ...Object.keys(conseillee)] as RoleId[]);
+  const ecarts: EcartRole[] = [];
+  for (const role of roles) {
+    const actuels = composition[role] ?? 0;
+    const conseilles = conseillee[role] ?? 0;
+    if (actuels !== conseilles) ecarts.push({ role, actuels, conseilles });
+  }
+  return ecarts;
 }

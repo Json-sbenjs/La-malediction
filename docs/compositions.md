@@ -3,6 +3,19 @@
 `compositionConseillee(n)` (`src/engine/generateur.ts`) propose une composition fixe pour chaque taille de 8 à 30 joueurs.
 Le MJ peut toujours la modifier dans « Salle sur mesure ».
 
+## Dans l'appli
+
+- **Salle sur mesure** : chaque nombre de joueurs part de sa composition conseillée. Sous les compteurs de rôles, l'appli dit
+  si la composition choisie est la conseillée (avec la part des parties gagnées par le village en simulation),
+  ou ce qui est **en trop** et ce qui **manque** par rapport à elle. Le bouton « Composition conseillée » la remet.
+- **Modifier la salle** : même aide, pour le nombre de joueurs visé (ex. salle prévue à 15, groupe à 13, on a retiré 2 Pèlerins :
+  « en trop : Pèlerin ; manquants : L'Instinct »). L'appli **informe seulement** : c'est le MJ qui retire ou ajoute les rôles avec − / +.
+- Moteur : `compositionConseillee(n)`, `villageGagneConseille(n)` et `ecartAvecConseillee(composition, n)` dans `src/engine/generateur.ts` ;
+  affichage : `aideEquilibre` dans `src/web/composants-salle.ts`. Les taux affichés sont ceux de la colonne « Village gagne » du tableau ci-dessous :
+  si on refait la recherche, changer les deux (code et tableau) ensemble.
+- Pour les tailles marquées \* ou \*\* (taux mesuré avec l'ancienne carte Alpha), l'appli dit « environ » (`tauxAConfirmer`).
+  Après une nouvelle simulation, les retirer de `TAUX_A_CONFIRMER`.
+
 Si une taille n'avait pas de composition dans le tableau, `compositionConseillee(n)` renverrait `null`. Dans ce cas, le bouton « Composition conseillée » serait grisé et le MJ composerait lui-même. Aujourd'hui, toutes les tailles en ont une.
 
 ## D'où viennent ces compositions

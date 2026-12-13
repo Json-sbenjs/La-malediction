@@ -3,12 +3,15 @@ import {
   MAX_COMPOSITION_CONSEILLEE,
   compositionConseillee,
   disposer,
+  ecartAvecConseillee,
   echangerRoles,
   genererPlan,
   maxJoueursPossible,
   melanger,
   pupitreParDefaut,
   totalComposition,
+  tauxAConfirmer,
+  villageGagneConseille,
   type Forme,
 } from '../../src/engine/generateur';
 import { validerPlan } from '../../src/engine/plans';
@@ -23,6 +26,47 @@ function graine(n: number): () => number {
     return x / 2 ** 31;
   };
 }
+
+describe('équilibre testé par simulation', () => {
+  it('chaque composition conseillée a son taux de victoire du village, entre 45 et 55 %', () => {
+    for (let nb = 8; nb <= 30; nb++) {
+      const taux = villageGagneConseille(nb);
+      expect(taux).not.toBeNull();
+      expect(taux).toBeGreaterThanOrEqual(45);
+      expect(taux).toBeLessThanOrEqual(55);
+    }
+    expect(villageGagneConseille(12)).toBe(51); // docs/compositions.md
+    expect(villageGagneConseille(7)).toBeNull();
+    expect(villageGagneConseille(31)).toBeNull();
+  });
+
+  it('taux à confirmer là où la carte Alpha a été remplacée (pas encore re-simulé)', () => {
+    const aConfirmer = Array.from({ length: 23 }, (_, i) => i + 8).filter(tauxAConfirmer);
+    expect(aConfirmer).toEqual([13, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
+  });
+
+  it('la composition conseillée elle-même : aucun écart', () => {
+    for (let nb = 8; nb <= 30; nb++) expect(ecartAvecConseillee(compositionConseillee(nb)!, nb)).toEqual([]);
+  });
+
+  it('salle à 15 réduite à 13 : rôles en trop et rôles manquants', () => {
+    // On a retiré 2 Pèlerins de la composition conseillée à 15.
+    const compo = { ...compositionConseillee(15)!, pelerin: 4 };
+    const ecarts = ecartAvecConseillee(compo, 13)!;
+    // À 13 : 3 Spectres, les 6 rôles simples, Instinct et 3 Pèlerins (l'Alpha n'est pas une carte).
+    expect(ecarts).toEqual(
+      expect.arrayContaining([
+        { role: 'pelerin', actuels: 4, conseilles: 3 },
+        { role: 'instinct', actuels: 0, conseilles: 1 },
+      ]),
+    );
+    expect(ecarts).toHaveLength(2);
+  });
+
+  it('hors des limites : pas de comparaison possible', () => {
+    expect(ecartAvecConseillee({ spectre: 2, pelerin: 5 }, 7)).toBeNull();
+  });
+});
 
 describe('composition conseillée', () => {
   it('on joue de 8 à 30 joueurs', () => {

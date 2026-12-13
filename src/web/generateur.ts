@@ -17,7 +17,7 @@ import {
   type Plan,
   type RoleId,
 } from '../engine';
-import { ORDRE_ROLES, apercuSalle, bouton, echapper, ligneRole } from './composants-salle';
+import { ORDRE_ROLES, aideEquilibre, apercuSalle, bouton, echapper, ligneRole } from './composants-salle';
 import { icone } from './images';
 
 export interface EtatGenerateur {
@@ -89,6 +89,7 @@ export function ecranGenerateur(g: EtatGenerateur): string {
           const pas = r === 'trinite' || r === 'doubles' ? ROLES[r].cartes : 1;
           return ligneRole('gen', r, n, n + pas <= ROLES[r].cartes);
         }).join('')}</ul>
+        ${aideEquilibre(g.composition, g.nbJoueurs)}
         ${bouton('Composition conseillée', `data-gen-conseil ${conseilDispo ? '' : 'disabled'}`)}
         ${
           conseilDispo
@@ -125,7 +126,8 @@ export function clicGenerateur(g: EtatGenerateur, d: DOMStringMap): ResultatClic
 
   if (d.genNb !== undefined) {
     g.nbJoueurs = Math.min(maxJoueursPossible(), Math.max(MIN_JOUEURS, g.nbJoueurs + Number(d.genNb)));
-    // Au-delà de 25, pas de composition conseillée : on garde les rôles déjà choisis, le MJ complète.
+    // Chaque taille repart de sa composition conseillée (équilibrée par simulation, docs/compositions.md).
+    // S'il n'y en avait pas, on garderait les rôles déjà choisis et le MJ compléterait.
     g.composition = compositionConseillee(g.nbJoueurs) ?? g.composition;
     g.plan = null;
     g.positions = null;
