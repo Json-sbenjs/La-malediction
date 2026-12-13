@@ -106,7 +106,7 @@ Après le choix de l'**Oracle** et de l'**Instinct**, l'appli affiche le résult
      Il ne peut pas y avoir plus de mains que de votants (les morts comptent les jours pairs) ;
    - **voix par voix** (`compterVotes`) : le MJ touche un votant, puis le joueur qu'il vise.
    Le MJ peut aussi faire un **vote rapide** (il désigne directement l'éliminé).
-   **Chronomètre** (outil du MJ, sans effet sur les règles) : au-dessus des boutons « Valider le vote » et « Personne n'est éliminé »,
+   **Chronomètre** (outil du MJ, sans effet sur les règles) : en bas du panneau, sous le bandeau d'info (loin des boutons du vote, pour éviter les mauvais clics),
    le MJ le lance et l'arrête à la main (« Lancer » / « Arrêter » / « Reprendre », « Remettre à zéro » quand il est arrêté).
    Il repart de zéro à chaque nouveau vote (`src/web/chrono.ts`).
 5. **Sacrifié** : il peut mourir à la place du condamné (une fois).

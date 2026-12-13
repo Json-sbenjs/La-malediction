@@ -393,8 +393,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .victoire.spectres { color: var(--sang); }
 .classement { margin: 0; padding-left: 1.2rem; font-variant-numeric: tabular-nums; }
 
-/* Chronomètre du vote, au-dessus des boutons Valider / Personne n'est éliminé */
-.chrono { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2); }
+/* Chronomètre du vote, en bas du panneau, loin des boutons du vote (évite les mauvais clics) */
+.chrono { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2); margin-top: var(--espace-3); }
 .chrono-temps {
   min-width: 4.5ch;
   font: 600 28px/1 var(--font-texte);

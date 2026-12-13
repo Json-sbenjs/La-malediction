@@ -807,7 +807,6 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
         ${rappels}
         ${classement ? `<ul class="classement">${classement}</ul>` : ''}
         ${erreurVote ? `<p class="attention">${echapper(erreurVote)}</p>` : ''}
-        ${chronoVote()}
         <div class="boutons">
           ${
             ui.modeVote === 'mains'
@@ -841,7 +840,7 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
   }
 }
 
-/** Chronomètre du vote : temps écoulé, Lancer / Arrêter, et remise à zéro quand il est arrêté. */
+/** Chronomètre du vote, en bas du panneau (sous le bandeau d'info), loin des boutons du vote : temps écoulé, Lancer / Arrêter, et remise à zéro quand il est arrêté. */
 function chronoVote(): string {
   const ecoule = tempsEcoule(ui.chrono, Date.now());
   const tourne = enMarche(ui.chrono);
@@ -995,6 +994,7 @@ function ecranPartie(): string {
             : ''
         }
         ${etat.infoMJ ? `<p class="info">${icone('info')} ${echapper(etat.infoMJ)}</p>` : ''}
+        ${etape.type === 'vote' ? chronoVote() : ''}
         ${ui.erreur ? `<p class="erreur">${echapper(ui.erreur)}</p>` : ''}
       </section>
     </main>`;
