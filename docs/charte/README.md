@@ -57,6 +57,7 @@ Deux familles, toutes deux sur Google Fonts. Dans l'appli, on les embarque (paqu
 Les 28 illustrations des cartes (groupe d'assets **Illustrations**), en 512 × 512 WebP.
 
 - **Au réveil d'un rôle** : l'illustration en grand en haut du panneau, coins `arrondi-siege`, ombre `ombre-carte`, puis le nom du rôle en onciale.
+  Sur l'iPad, pour que le bouton Valider reste à l'écran (voir `docs/tablette.md`) : 200 px en paysage, et en portrait une vignette de 104 px à gauche du nom du rôle.
 - **Sur les sièges** : une vignette ronde, cadrée sur le haut de l'image (le visage). Elle rétrécit avec le nombre de joueurs.
 - Ne jamais écrire sur une illustration ni la recadrer en bandeau : on la montre comme une carte.
 - Un rôle sans illustration (rôle futur) affiche le blason à la place.
