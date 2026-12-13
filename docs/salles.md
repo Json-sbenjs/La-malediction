@@ -4,7 +4,15 @@ Une **salle** est un plan préparé à l'avance : un nom, un nombre de joueurs, 
 
 ## Créer une salle (écran « Salle sur mesure »)
 
-1. Nom de la salle, nombre de joueurs (8 à 30), forme : tour de table, table rectangulaire ou tables en U.
+1. Nom de la salle, nombre de joueurs (8 à 30), forme : tour de table, table rectangulaire, tables en U ou deux rangées face à face.
+   Le siège 1 est toujours en haut à gauche, puis on fait le tour de la table.
+
+   **Deux rangées face à face** (reprise des salles « univ lorraine » à 10 et « Partie CEGEE » à 16) : deux colonnes de sièges
+   proches du centre (x = 39 et x = 61), les joueurs face à face, le pupitre du MJ en bout de table, en bas au milieu.
+   On descend la colonne de gauche (1, 2, 3…) puis on remonte celle de droite : le siège 1 est en face du dernier.
+   Nombre impair : la colonne de gauche a un siège de plus, seul au bout côté MJ.
+   Les sièges restent groupés (écart de 18 % au plus) et tiennent au-dessus du pupitre ; à partir de 27 joueurs, les colonnes
+   descendent jusqu'en bas et le pupitre se glisse entre elles, pour que deux sièges ne se touchent pas (`enRangees` dans `src/engine/generateur.ts`).
 2. Composition des rôles (conseillée au départ, modifiable). Les compositions conseillées sont pensées pour des débutants : voir `compositions.md`.
 3. « Tirer les rôles » : les rôles sont tirés au hasard sur les sièges, disposés selon la forme.
 4. Retouches :
@@ -27,7 +35,8 @@ de se situer d'un coup d'œil (« je suis ici, le siège 1 est là »). Carré �
 
 - Il ne joue aucun rôle dans la partie : ce n'est qu'une position sur le plan (`pupitre` du `Plan`, en % comme les sièges).
 - Place par défaut : l'endroit du plan le plus éloigné de tous les sièges, soit le centre du tour de table ou de la table
-  rectangulaire, l'intérieur des tables en U (`endroitLePlusLibre` dans `src/engine/pupitre.ts`).
+  rectangulaire, l'intérieur des tables en U (`endroitLePlusLibre` dans `src/engine/pupitre.ts`) ; pour les deux rangées
+  face à face, en bout de table, en bas au milieu (`pupitreParDefaut` dans `src/engine/generateur.ts`).
 - On le **déplace** dans « Salle sur mesure » et « Modifier la salle » : rester appuyé dessus puis le faire glisser (`deplacerPupitre`).
   « Mélanger à nouveau » le laisse en place ; changer la forme ou le nombre de joueurs le remet à sa place par défaut.
 - Pendant la partie, il est affiché au même endroit mais ne se déplace pas. S'il chevauche un siège, il passe **au-dessus** :
