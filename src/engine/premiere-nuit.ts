@@ -5,7 +5,6 @@
 // - au passage des Spectres, des Doubles et de la Trinité, ils se réveillent et se reconnaissent ;
 // - au passage de l'Anathème et de l'Adepte, ils choisissent leur modèle ou leur mentor.
 // Personne ne meurt. Ensuite : jour 0 (élection de l'Alpha), puis la première vraie nuit.
-import { debutDeNuit } from './nuit';
 import { nomJoueur, trouverJoueur, verifierCible, vivants } from './outils';
 import { ROLES, rolesDeLaNuit } from './roles';
 import type { Action, Etape, EtatPartie, JoueurId, RoleId } from './types';
@@ -23,7 +22,7 @@ const CHOIX: Partial<Record<RoleId, Action['type']>> = {
 const FAMILLE_SPECTRES: RoleId[] = ['spectre', 'originel', 'maudit'];
 
 /** Rôles qui ne se réveillent jamais : ils agissent le jour ou à une mort. Expliqués en dernier. */
-const SANS_REVEIL: RoleId[] = ['pelerin', 'devoue', 'alpha', 'main-noire', 'usurpateur', 'sacrifie', 'bourreau'];
+const SANS_REVEIL: RoleId[] = ['pelerin', 'devoue', 'main-noire', 'usurpateur', 'sacrifie', 'bourreau'];
 
 /**
  * L'ordre d'explication des rôles, pour raconter la partie dans l'ordre où elle se joue :
@@ -103,7 +102,7 @@ export function appliquerExplication(etat: EtatPartie, phase: PhaseExplication, 
   suivant.infoMJ = null;
   const nomRole = ROLES[etape.role].nom;
 
-  // Le MJ saute toute l'explication : direction l'élection de l'Alpha (ou la première nuit).
+  // Le MJ saute toute l'explication : direction l'élection de l'Alpha (jour 0).
   if (action.type === 'passer-explication') {
     const sansChoix = suivant.joueurs.filter((j) => (j.role === 'anatheme' || j.role === 'adepte') && j.memoire.lien === null);
     const fin = finExplication(suivant);
@@ -138,8 +137,7 @@ export function appliquerExplication(etat: EtatPartie, phase: PhaseExplication, 
   return suivant;
 }
 
-/** Fin de l'explication : élection de l'Alpha (jour 0), ou directement la première nuit si l'Alpha est une carte. */
+/** Fin de l'explication : élection de l'Alpha (jour 0). L'Alpha est un statut élu, jamais une carte. */
 function finExplication(etat: EtatPartie): EtatPartie {
-  if (etat.alpha !== null) return { ...debutDeNuit(etat, 1), infoMJ: etat.infoMJ };
   return { ...etat, phase: { type: 'jour', numero: 0 } };
 }

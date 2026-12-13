@@ -3,8 +3,9 @@
 // sans fs, readline, process ni DOM, pour tourner aussi sur l'iPad.
 
 /**
- * Identifiant d'un rôle : les 28 cartes du jeu.
+ * Identifiant d'un rôle : les 27 cartes du jeu.
  * Le Revenant n'est jamais distribué : il naît de la résurrection du Nécromancien.
+ * L'Alpha n'est pas un rôle mais un statut : le village l'élit (voir `EtatPartie.alpha`).
  */
 export type RoleId =
   | 'spectre'
@@ -19,7 +20,6 @@ export type RoleId =
   | 'anatheme'
   | 'adepte'
   | 'usurpateur'
-  | 'alpha'
   | 'trinite'
   | 'devoue'
   | 'augure'

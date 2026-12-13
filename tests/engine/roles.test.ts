@@ -8,10 +8,14 @@ describe('registre des rôles', () => {
     }
   });
 
-  it('les 28 cartes du jeu sont dans le registre', () => {
-    expect(Object.keys(ROLES)).toHaveLength(28);
+  it('les 27 cartes du jeu sont dans le registre', () => {
+    expect(Object.keys(ROLES)).toHaveLength(27);
     expect(getRole('doubles').cartes).toBe(2);
     expect(getRole('revenant').jamaisDistribue).toBe(true);
+  });
+
+  it("l'Alpha n'est pas un rôle : c'est un statut élu par le village", () => {
+    expect('alpha' in ROLES).toBe(false);
   });
 
   it('respecte le nombre de cartes de la planche', () => {

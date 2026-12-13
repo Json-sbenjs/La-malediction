@@ -44,13 +44,13 @@ describe("nuit d'explication", () => {
   it('ordre complet : réveils de la nuit, puis les rôles sans réveil', () => {
     const etat = creerPartie(
       planDeTest([
-        'pelerin', 'alpha', 'main-noire', 'sainte', 'augure', 'spectre', 'courtisane', 'oracle', 'bourreau', 'vipere',
+        'pelerin', 'pelerin', 'main-noire', 'sainte', 'augure', 'spectre', 'courtisane', 'oracle', 'bourreau', 'vipere',
         'protecteur', 'devoue',
       ]),
     );
     expect(parcourir(etat).map((e) => e.split(' ')[1])).toEqual([
       'spectre', 'courtisane', 'protecteur', 'oracle', 'augure', 'sainte', 'vipere',
-      'pelerin', 'devoue', 'alpha', 'main-noire', 'bourreau',
+      'pelerin', 'devoue', 'main-noire', 'bourreau',
     ]);
   });
 
@@ -116,11 +116,12 @@ describe("nuit d'explication", () => {
     expect(etat.phase).toEqual({ type: 'nuit', numero: 1, etape: 0 });
   });
 
-  it("si l'Alpha est une carte posée sur un siège, pas d'élection", () => {
-    let etat = creerPartie(planDeTest(['alpha', 'spectre', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'oracle']));
-    // Rôles en jeu : Spectre, Oracle, Pèlerin, Alpha.
-    for (let i = 0; i < 4; i++) etat = appliquer(etat, { type: 'passer' });
-    expect(etat.phase).toEqual({ type: 'nuit', numero: 1, etape: 0 });
+  it("l'Alpha n'est pas une carte : la partie démarre sans Alpha, il est toujours élu", () => {
+    let etat = creerPartie(planDeTest(['pelerin', 'spectre', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'oracle']));
+    expect(etat.alpha).toBeNull();
+    // Rôles en jeu : Spectre, Oracle, Pèlerin.
+    for (let i = 0; i < 3; i++) etat = appliquer(etat, { type: 'passer' });
+    expect(etapeSuivante(etat)).toMatchObject({ type: 'election-alpha', numero: 0 });
   });
 });
 
@@ -142,12 +143,12 @@ describe("passer toute la nuit d'explication", () => {
     expect(etat.infoMJ).toBe("Nuit d'explication passée : L'Adepte sans modèle ni mentor");
   });
 
-  it("avec la carte Alpha sur un siège, direction la première nuit", () => {
+  it("sans Anathème ni Adepte, direction l'élection de l'Alpha", () => {
     const etat = appliquer(
-      creerPartie(planDeTest(['alpha', 'spectre', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'oracle'])),
+      creerPartie(planDeTest(['pelerin', 'spectre', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'pelerin', 'oracle'])),
       { type: 'passer-explication' },
     );
-    expect(etat.phase).toEqual({ type: 'nuit', numero: 1, etape: 0 });
+    expect(etat.phase).toEqual({ type: 'jour', numero: 0 });
     expect(etat.infoMJ).toBe("Nuit d'explication passée");
   });
 

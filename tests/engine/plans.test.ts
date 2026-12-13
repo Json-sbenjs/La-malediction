@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { PLANS, compterRoles, trouverPlan, validerPlan } from '../../src/engine/plans';
+import { PLANS, compterRoles, sansCarteAlpha, trouverPlan, validerPlan, type Plan } from '../../src/engine/plans';
 import { planDeTest } from './aides';
 import type { RoleId } from '../../src/engine/types';
 
 const HUIT: RoleId[] = [
   'spectre', 'spectre', 'oracle', 'protecteur',
-  'sainte', 'pelerin', 'pelerin', 'alpha',
+  'sainte', 'pelerin', 'pelerin', 'pelerin',
 ];
 
 describe('validerPlan', () => {
@@ -48,7 +48,7 @@ describe('validerPlan', () => {
 describe('outils', () => {
   it('compte les rôles', () => {
     expect(compterRoles(planDeTest(HUIT))).toEqual({
-      spectre: 2, oracle: 1, protecteur: 1, sainte: 1, pelerin: 2, alpha: 1,
+      spectre: 2, oracle: 1, protecteur: 1, sainte: 1, pelerin: 3,
     });
   });
 
@@ -62,5 +62,30 @@ describe('outils', () => {
     for (const plan of PLANS) {
       expect(validerPlan(plan), plan.id).toEqual([]);
     }
+  });
+});
+
+describe("ancienne carte « Alpha » (devenue un statut élu)", () => {
+  /** Plan enregistré quand l'Alpha était encore une carte. */
+  function ancienPlan(roles: string[]): Plan {
+    return planDeTest(roles as RoleId[]);
+  }
+
+  it('le siège « alpha » devient un Pèlerin, les autres ne bougent pas', () => {
+    const plan = sansCarteAlpha(ancienPlan(['spectre', 'spectre', 'oracle', 'protecteur', 'sainte', 'pelerin', 'pelerin', 'alpha']));
+    expect(plan.sieges.map((s) => s.role)).toEqual(HUIT);
+    expect(validerPlan(plan)).toEqual([]);
+  });
+
+  it('si les 10 Pèlerins sont déjà posés, il prend un rôle simple encore libre', () => {
+    const roles = [...Array(5).fill('spectre'), ...Array(10).fill('pelerin'), 'oracle', 'alpha'];
+    const plan = sansCarteAlpha(ancienPlan(roles));
+    expect(plan.sieges[16].role).toBe('instinct');
+    expect(validerPlan(plan)).toEqual([]);
+  });
+
+  it('une salle sans carte Alpha est renvoyée telle quelle', () => {
+    const plan = planDeTest(HUIT);
+    expect(sansCarteAlpha(plan)).toBe(plan);
   });
 });

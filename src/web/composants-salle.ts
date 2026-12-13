@@ -5,6 +5,7 @@ import {
   ROLES,
   ecartAvecConseillee,
   positionPupitre,
+  tauxAConfirmer,
   villageGagneConseille,
   type Composition,
   type EcartRole,
@@ -17,7 +18,7 @@ import { SI_PAS_D_IMAGE } from './images';
 /** Ordre d'affichage des rôles dans les compteurs de composition. */
 export const ORDRE_ROLES: RoleId[] = [
   'spectre', 'pelerin', 'oracle', 'protecteur', 'sainte', 'courtisane', 'instinct', 'vipere',
-  'main-noire', 'anatheme', 'adepte', 'usurpateur', 'trinite', 'alpha',
+  'main-noire', 'anatheme', 'adepte', 'usurpateur', 'trinite',
   'devoue', 'augure', 'inquisiteur', 'medium', 'enchanteur', 'sacrifie', 'bourreau', 'doubles',
   'originel', 'maudit', 'sectaire', 'envouteur', 'necromancien',
 ];
@@ -102,14 +103,16 @@ export function aideEquilibre(composition: Composition, nbJoueurs: number): stri
   const ecarts = ecartAvecConseillee(composition, nbJoueurs);
   const taux = villageGagneConseille(nbJoueurs);
   if (ecarts === null || taux === null) return '';
+  // Taux mesuré avec l'ancienne carte Alpha : on le donne comme une estimation.
+  const part = `${tauxAConfirmer(nbJoueurs) ? 'environ ' : ''}${taux} %`;
   if (ecarts.length === 0) {
     return `<p class="equilibre ok">Composition conseillée pour ${nbJoueurs} joueurs :
-      testée en simulation, le village gagne ${taux} % des parties.</p>`;
+      testée en simulation, le village gagne ${part} des parties.</p>`;
   }
   const enTrop = ecarts.filter((e) => e.actuels > e.conseilles);
   const manquants = ecarts.filter((e) => e.actuels < e.conseilles);
   return `<div class="equilibre attention">
-      <p>Écart avec la composition conseillée pour ${nbJoueurs} joueurs (le village y gagne ${taux} % des parties en simulation) :</p>
+      <p>Écart avec la composition conseillée pour ${nbJoueurs} joueurs (le village y gagne ${part} des parties en simulation) :</p>
       <ul>
         ${enTrop.length > 0 ? `<li>en trop : ${listeRoles(enTrop, (e) => e.actuels - e.conseilles)}</li>` : ''}
         ${manquants.length > 0 ? `<li>manquants : ${listeRoles(manquants, (e) => e.conseilles - e.actuels)}</li>` : ''}

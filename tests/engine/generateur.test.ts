@@ -9,6 +9,7 @@ import {
   maxJoueursPossible,
   melanger,
   totalComposition,
+  tauxAConfirmer,
   villageGagneConseille,
   type Forme,
 } from '../../src/engine/generateur';
@@ -38,6 +39,11 @@ describe('équilibre testé par simulation', () => {
     expect(villageGagneConseille(31)).toBeNull();
   });
 
+  it('taux à confirmer là où la carte Alpha a été remplacée (pas encore re-simulé)', () => {
+    const aConfirmer = Array.from({ length: 23 }, (_, i) => i + 8).filter(tauxAConfirmer);
+    expect(aConfirmer).toEqual([13, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
+  });
+
   it('la composition conseillée elle-même : aucun écart', () => {
     for (let nb = 8; nb <= 30; nb++) expect(ecartAvecConseillee(compositionConseillee(nb)!, nb)).toEqual([]);
   });
@@ -46,15 +52,14 @@ describe('équilibre testé par simulation', () => {
     // On a retiré 2 Pèlerins de la composition conseillée à 15.
     const compo = { ...compositionConseillee(15)!, pelerin: 4 };
     const ecarts = ecartAvecConseillee(compo, 13)!;
-    // À 13 : 3 Spectres, les 6 rôles simples, Instinct, Alpha et 2 Pèlerins.
+    // À 13 : 3 Spectres, les 6 rôles simples, Instinct et 3 Pèlerins (l'Alpha n'est pas une carte).
     expect(ecarts).toEqual(
       expect.arrayContaining([
-        { role: 'pelerin', actuels: 4, conseilles: 2 },
+        { role: 'pelerin', actuels: 4, conseilles: 3 },
         { role: 'instinct', actuels: 0, conseilles: 1 },
-        { role: 'alpha', actuels: 0, conseilles: 1 },
       ]),
     );
-    expect(ecarts).toHaveLength(3);
+    expect(ecarts).toHaveLength(2);
   });
 
   it('hors des limites : pas de comparaison possible', () => {
@@ -104,6 +109,8 @@ describe('composition conseillée', () => {
       expect(compo[role]).toBeUndefined();
     }
     expect(compo.oracle).toBe(1);
+    // L'Alpha est un statut élu par le village, jamais une carte de la composition.
+    expect('alpha' in compo).toBe(false);
     expect(Object.values(compo).every((n) => n !== undefined && n > 0)).toBe(true);
   });
 
