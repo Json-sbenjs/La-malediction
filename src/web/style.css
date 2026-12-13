@@ -195,6 +195,33 @@ button:disabled { opacity: 0.4; cursor: default; }
   .partie .panneau .illustration { width: min(200px, 100%); }
 }
 
+/* Tablette en paysage : l'écran de partie tient pile dans l'écran et la salle descend jusqu'en bas.
+   La salle perd son format 4:3 et prend toute la hauteur libre (712 × 713 pt sur l'iPad 8 au lieu de 712 × 534) :
+   les sièges restent aussi larges mais s'écartent en hauteur, donc plus lisibles.
+   Le panneau garde sa hauteur et défile dans sa colonne s'il est trop long (voir docs/tablette.md). */
+@media (min-width: 900px) and (max-width: 1199px) and (orientation: landscape) {
+  #app:has(> .partie) { display: flex; flex-direction: column; height: 100svh; }
+  #app > .partie {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    padding-bottom: max(var(--espace-4), env(safe-area-inset-bottom));
+  }
+  #app > .partie > .salle { aspect-ratio: auto; height: 100%; }
+  #app > .partie > .panneau {
+    position: static;
+    align-self: start;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* La hauteur gagnée sert aux salles chargées : sièges plus hauts, légende un peu plus grande et lignes moins collées. */
+  #app > .partie > .salle.tres-dense .siege { padding: 4px 2px 5px; row-gap: 2px; font-size: 12px; line-height: 1.15; }
+  #app > .partie > .salle.comble .siege { padding: 3px 2px 3px; row-gap: 1px; font-size: 12px; line-height: 1.05; }
+  #app > .partie > .salle.comble .siege .num { font-size: 15px; }
+}
+
 .salle {
   position: relative;
   aspect-ratio: 4 / 3;
