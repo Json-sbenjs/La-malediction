@@ -56,6 +56,7 @@ import { SI_PAS_D_IMAGE, icone } from './images';
 import { arreterScan, demarrerScan, ecranPartage, ecranScanner, lienDePartage } from './partage';
 import { PLANS_DEMO } from './plans-demo';
 import { suivreEchelleSalle } from './echelle-salle';
+import { basculerChrono, enMarche, formaterDuree, nouveauChrono, tempsEcoule, type Chrono } from './chrono';
 import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/500.css';
 import '@fontsource/eb-garamond/600.css';
@@ -180,6 +181,8 @@ interface Ui {
   cibleMains: JoueurId | null;
   /** Écran « Event des morts » ouvert (les 3 pouvoirs en grand). */
   menuMorts: boolean;
+  /** Chronomètre du vote du village, lancé et arrêté à la main. Remis à zéro quand on quitte le vote. */
+  chrono: Chrono;
 }
 
 /**
@@ -207,6 +210,7 @@ const ui: Ui = {
   voteAlpha: null,
   cibleMains: null,
   menuMorts: false,
+  chrono: nouveauChrono(),
   salle: sallesDisponibles(tousLesPlans())[0] ?? '',
   nbJoueurs: 0,
   prenoms: [],
@@ -803,6 +807,7 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
         ${rappels}
         ${classement ? `<ul class="classement">${classement}</ul>` : ''}
         ${erreurVote ? `<p class="attention">${echapper(erreurVote)}</p>` : ''}
+        ${chronoVote()}
         <div class="boutons">
           ${
             ui.modeVote === 'mains'
@@ -833,6 +838,34 @@ function panneau(etape: Etape, compte: Record<JoueurId, number>): string {
           etape.gagnants === null ? 'Personne ne gagne' : VICTOIRE[etape.gagnants]
         }</p>
         <div class="boutons">${bouton('Nouvelle partie', 'data-nouvelle', 'principal')}</div>`;
+  }
+}
+
+/** Chronomètre du vote : temps écoulé, Lancer / Arrêter, et remise à zéro quand il est arrêté. */
+function chronoVote(): string {
+  const ecoule = tempsEcoule(ui.chrono, Date.now());
+  const tourne = enMarche(ui.chrono);
+  return `
+    <div class="chrono ${tourne ? 'en-marche' : ''}" role="group" aria-label="Chronomètre du vote">
+      <span class="chrono-temps" data-chrono-temps>${formaterDuree(ecoule)}</span>
+      ${bouton(tourne ? 'Arrêter' : ecoule > 0 ? 'Reprendre' : 'Lancer', 'data-chrono-basculer')}
+      ${!tourne && ecoule > 0 ? bouton('Remettre à zéro', 'data-chrono-zero', 'discret') : ''}
+    </div>`;
+}
+
+/** Fait avancer l'affichage du chrono chaque seconde, sans redessiner tout l'écran. */
+let tictac: number | null = null;
+function suivreChrono(): void {
+  // On quitte le vote (vote validé, personne éliminé, annulation…) : le chrono repart de zéro au prochain vote.
+  if (!ui.etat || etapeSuivante(ui.etat).type !== 'vote') ui.chrono = nouveauChrono();
+  if (enMarche(ui.chrono) && tictac === null) {
+    tictac = window.setInterval(() => {
+      const temps = app.querySelector<HTMLElement>('[data-chrono-temps]');
+      if (temps) temps.textContent = formaterDuree(tempsEcoule(ui.chrono, Date.now()));
+    }, 250);
+  } else if (!enMarche(ui.chrono) && tictac !== null) {
+    window.clearInterval(tictac);
+    tictac = null;
   }
 }
 
@@ -977,6 +1010,7 @@ const moinsDAnimations = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function afficher(): void {
   if (!ui.scanner) arreterScan();
+  suivreChrono();
   app.innerHTML = ui.generateur
     ? ecranGenerateur(ui.generateur)
     : ui.modifSalle
@@ -1115,6 +1149,16 @@ app.addEventListener('click', (evt) => {
   const d = el.dataset;
 
   if (d.annuler !== undefined) return annulerDerniereAction();
+
+  // Chronomètre du vote
+  if (d.chronoBasculer !== undefined) {
+    ui.chrono = basculerChrono(ui.chrono, Date.now());
+    return afficher();
+  }
+  if (d.chronoZero !== undefined) {
+    ui.chrono = nouveauChrono();
+    return afficher();
+  }
 
   // Event des morts : ouvrir l'écran des 3 pouvoirs, en choisir un, ou revenir en arrière.
   if (d.eventMorts !== undefined && ui.etat) {

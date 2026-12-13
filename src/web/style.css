@@ -393,6 +393,16 @@ button:disabled { opacity: 0.4; cursor: default; }
 .victoire.spectres { color: var(--sang); }
 .classement { margin: 0; padding-left: 1.2rem; font-variant-numeric: tabular-nums; }
 
+/* Chronomètre du vote, au-dessus des boutons Valider / Personne n'est éliminé */
+.chrono { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2); }
+.chrono-temps {
+  min-width: 4.5ch;
+  font: 600 28px/1 var(--font-texte);
+  font-variant-numeric: tabular-nums;
+  color: var(--encre-douce);
+}
+.chrono.en-marche .chrono-temps { color: var(--or); }
+
 /* Tablette en portrait (iPad 8 : 810 × 1080 pt) : la salle prend toute la largeur et le panneau passe dessous.
    L'illustration du rôle devient une vignette à côté de son nom, pour que la consigne et le bouton Valider
    tiennent à l'écran sous la salle sans faire défiler (voir docs/tablette.md). */
