@@ -7,6 +7,7 @@ import {
   genererPlan,
   maxJoueursPossible,
   melanger,
+  pupitreParDefaut,
   totalComposition,
   type Forme,
 } from '../../src/engine/generateur';
@@ -76,8 +77,8 @@ describe('composition conseillée', () => {
 });
 
 describe('disposition', () => {
-  it.each<Forme>(['ovale', 'rectangle', 'u'])('%s : n sièges dans le plan, pas deux au même endroit', (forme) => {
-    for (const n of [8, 15, 24]) {
+  it.each<Forme>(['ovale', 'rectangle', 'u', 'rangees'])('%s : n sièges dans le plan, pas deux au même endroit', (forme) => {
+    for (const n of [8, 15, 24, 30]) {
       const pos = disposer(forme, n);
       expect(pos).toHaveLength(n);
       for (const p of pos) {
@@ -88,6 +89,64 @@ describe('disposition', () => {
       }
       expect(new Set(pos.map((p) => `${p.x};${p.y}`)).size).toBe(n);
     }
+  });
+});
+
+describe('deux rangées face à face', () => {
+  // Disposition des salles « univ lorraine » (10) et « Partie CEGEE » (16) : deux colonnes de sièges
+  // proches l'une de l'autre, les joueurs face à face, le pupitre du MJ en bout de table, en bas.
+  it('deux colonnes, à gauche (x = 39) et à droite (x = 61) du centre', () => {
+    for (const n of [8, 10, 16, 23, 30]) {
+      const xs = new Set(disposer('rangees', n).map((p) => p.x));
+      expect([...xs].sort()).toEqual([39, 61]);
+    }
+  });
+
+  it('on fait le tour de la table : 1 en haut à gauche, on descend la colonne de gauche, on remonte celle de droite', () => {
+    const pos = disposer('rangees', 10);
+    const gauche = pos.slice(0, 5);
+    const droite = pos.slice(5);
+    expect(gauche.every((p) => p.x === 39)).toBe(true);
+    expect(droite.every((p) => p.x === 61)).toBe(true);
+    expect(gauche.map((p) => p.y)).toEqual([...gauche.map((p) => p.y)].sort((a, b) => a - b)); // descend
+    expect(droite.map((p) => p.y)).toEqual([...droite.map((p) => p.y)].sort((a, b) => b - a)); // remonte
+    // Face à face : le siège 1 est en face du 10, le 5 en face du 6.
+    expect(pos[0].y).toBe(pos[9].y);
+    expect(pos[4].y).toBe(pos[5].y);
+  });
+
+  it("nombre impair : la colonne de gauche a un siège de plus, seul au bout côté MJ", () => {
+    const pos = disposer('rangees', 15);
+    expect(pos.filter((p) => p.x === 39)).toHaveLength(8);
+    expect(pos.filter((p) => p.x === 61)).toHaveLength(7);
+    const plusBasADroite = Math.max(...pos.filter((p) => p.x === 61).map((p) => p.y));
+    expect(pos[7].y).toBeGreaterThan(plusBasADroite);
+  });
+
+  it('assez de place entre deux sièges d’une colonne pour qu’ils ne se touchent pas, même à 30', () => {
+    for (let n = 8; n <= 30; n++) {
+      const ys = disposer('rangees', n).filter((p) => p.x === 39).map((p) => p.y);
+      const ecarts = ys.slice(1).map((y, i) => Math.round((y - ys[i]) * 10) / 10); // positions au dixième
+      expect(Math.min(...ecarts)).toBeGreaterThanOrEqual(7.1);
+    }
+  });
+
+  it('le pupitre est sous les sièges quand il y a la place ; salle pleine, il se glisse entre les deux colonnes', () => {
+    const plusBas = (n: number) => Math.max(...disposer('rangees', n).map((p) => p.y));
+    expect(plusBas(16)).toBeLessThanOrEqual(88);
+    expect(plusBas(26)).toBeLessThanOrEqual(88);
+    expect(plusBas(30)).toBe(100);
+  });
+
+  it('le pupitre du MJ se met en bout de table, en bas au milieu', () => {
+    const plan = genererPlan({ salle: 'CEGEE', forme: 'rangees', composition: compositionConseillee(16)!, alea: graine(2) });
+    expect(plan.pupitre).toEqual({ x: 50, y: 98 });
+    expect(pupitreParDefaut('rangees', disposer('rangees', 16))).toEqual({ x: 50, y: 98 });
+    expect(validerPlan(plan)).toEqual([]);
+  });
+
+  it('les autres formes gardent le pupitre à l’endroit le plus libre', () => {
+    expect(pupitreParDefaut('ovale', disposer('ovale', 12))).toEqual({ x: 50, y: 50 });
   });
 });
 
