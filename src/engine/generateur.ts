@@ -30,63 +30,80 @@ export function totalComposition(compo: Composition): number {
   return Object.values(compo).reduce((total, n) => total + (n ?? 0), 0);
 }
 
-// Rôles simples d'abord (Oracle, Protecteur, Sainte, Vipère, Main Noire, Dévoué),
-// pas de camp solo ni de rôle qui change de camp.
-const BASE_13: Composition = { oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1 };
-const GRANDE_TABLE: Composition = {
-  ...BASE_13, courtisane: 1, instinct: 1, sacrifie: 1, bourreau: 1, enchanteur: 1,
+// Les 15 rôles du village accessibles aux débutants (une carte chacun), des plus simples aux plus compliqués.
+// Pas de camp solo ni de rôle qui change de camp.
+const VILLAGE: Composition = {
+  oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1, courtisane: 1, instinct: 1,
+  sacrifie: 1, bourreau: 1, enchanteur: 1, usurpateur: 1, inquisiteur: 1, medium: 1, augure: 1,
 };
 
 /**
  * Compositions conseillées pour des joueurs DÉBUTANTS, de 8 à 30 joueurs.
  * Trouvées par simulation (bots débutants sur le vrai moteur, décembre 2026) :
- * pour chaque taille, la composition la plus simple où le village gagne entre 45 et 55 %
- * (validée sur 10 000 parties). Détail et méthode : docs/compositions.md.
- * Décembre 2026 : l'Alpha n'est plus une carte (c'est un statut élu). Sa carte est devenue un Pèlerin,
- * ou, quand les 10 Pèlerins sont déjà pris (27 à 30), l'Instinct ou la Courtisane. Pas encore re-simulé.
+ * pour chaque taille, parmi les compositions où le village gagne entre 46 et 54 %,
+ * celle qui a LE MOINS DE PÈLERINS (le plus de rôles), puis les rôles les plus simples.
+ * Validées sur 10 000 parties. Détail et méthode : docs/compositions.md.
+ * L'Alpha n'est pas une carte : c'est un statut élu par le village, il n'apparaît donc dans aucune composition.
  */
 const COMPOSITIONS_DEBUTANTS: Record<number, Composition> = {
-  8: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 1 },
-  9: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 2 },
-  10: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, pelerin: 5 },
-  11: { spectre: 2, oracle: 1, sainte: 1, vipere: 1, 'main-noire': 1, pelerin: 5 },
-  12: { spectre: 2, oracle: 1, protecteur: 1, vipere: 1, 'main-noire': 1, pelerin: 6 },
-  13: { spectre: 3, ...BASE_13, instinct: 1, pelerin: 3 },
-  14: { spectre: 3, ...BASE_13, instinct: 1, pelerin: 4 },
-  15: { spectre: 3, ...BASE_13, pelerin: 6 },
-  16: { spectre: 3, oracle: 1, protecteur: 1, vipere: 1, 'main-noire': 1, devoue: 1, courtisane: 1, instinct: 1, pelerin: 6 },
-  17: { spectre: 4, ...BASE_13, instinct: 1, pelerin: 6 },
-  18: { spectre: 4, ...BASE_13, courtisane: 1, instinct: 1, pelerin: 6 },
-  19: { spectre: 3, ...BASE_13, courtisane: 1, instinct: 1, sacrifie: 1, pelerin: 7 },
-  20: { spectre: 3, ...GRANDE_TABLE, sainte: undefined, pelerin: 7 },
-  21: { spectre: 3, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, pelerin: 7 },
-  22: { spectre: 4, ...GRANDE_TABLE, pelerin: 7 },
-  23: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, pelerin: 7 },
-  24: { spectre: 4, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, pelerin: 7 },
-  25: { spectre: 4, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, augure: 1, pelerin: 7 },
+  8: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1 },
+  9: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1, instinct: 1 },
+  10: { spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1, sacrifie: 1, bourreau: 1 },
+  11: {
+    spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1, sacrifie: 1, bourreau: 1,
+    enchanteur: 1,
+  },
+  12: {
+    spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1, instinct: 1, sacrifie: 1,
+    bourreau: 1, enchanteur: 1,
+  },
+  13: {
+    spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1, courtisane: 1, sacrifie: 1,
+    bourreau: 1, enchanteur: 1, usurpateur: 1,
+  },
+  14: {
+    spectre: 2, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1, courtisane: 1, instinct: 1,
+    sacrifie: 1, bourreau: 1, enchanteur: 1, usurpateur: 1,
+  },
+  15: { spectre: 2, ...VILLAGE, sainte: undefined, augure: undefined },
+  16: { spectre: 2, ...VILLAGE, protecteur: undefined },
+  17: { spectre: 2, ...VILLAGE, protecteur: undefined, pelerin: 1 },
+  18: {
+    spectre: 3, oracle: 1, protecteur: 1, sainte: 1, vipere: 1, 'main-noire': 1, devoue: 1, courtisane: 1, sacrifie: 1,
+    bourreau: 1, enchanteur: 1, pelerin: 5,
+  },
+  19: { spectre: 3, ...VILLAGE, pelerin: 1 },
+  20: { spectre: 3, ...VILLAGE, pelerin: 2 },
+  21: { spectre: 3, ...VILLAGE, pelerin: 3 },
+  22: { spectre: 3, ...VILLAGE, sainte: undefined, pelerin: 5 },
+  23: { spectre: 3, ...VILLAGE, protecteur: undefined, pelerin: 6 },
+  24: { spectre: 4, ...VILLAGE, pelerin: 5 },
+  25: { spectre: 4, ...VILLAGE, pelerin: 6 },
   // De 26 à 30 : la boîte a 6 Spectres et 10 Pèlerins.
-  26: { spectre: 5, ...GRANDE_TABLE, instinct: undefined, usurpateur: 1, pelerin: 10 },
-  27: { spectre: 5, ...GRANDE_TABLE, usurpateur: 1, pelerin: 10 },
-  28: { spectre: 5, ...GRANDE_TABLE, sainte: undefined, usurpateur: 1, inquisiteur: 1, medium: 1, pelerin: 10 },
-  29: { spectre: 6, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, pelerin: 10 },
-  30: { spectre: 6, ...GRANDE_TABLE, usurpateur: 1, inquisiteur: 1, medium: 1, pelerin: 10 },
+  26: { spectre: 5, ...VILLAGE, pelerin: 6 },
+  27: { spectre: 5, ...VILLAGE, pelerin: 7 },
+  28: { spectre: 5, ...VILLAGE, courtisane: undefined, pelerin: 9 },
+  29: { spectre: 5, ...VILLAGE, sainte: undefined, pelerin: 10 },
+  30: { spectre: 6, ...VILLAGE, pelerin: 9 },
 };
 
 /**
  * Part des parties gagnées par le village (en %) avec la composition conseillée,
  * chez les bots débutants (validation sur 10 000 parties, docs/compositions.md).
  * Affichée au MJ pour qu'il sache que la composition a été testée.
+ * 26 joueurs : 44 %, un peu sous la cible (46 à 54 %) à la validation ; à re-chercher.
  */
 const VILLAGE_GAGNE: Record<number, number> = {
-  8: 46, 9: 51, 10: 48, 11: 48, 12: 51, 13: 51, 14: 48, 15: 52, 16: 46, 17: 51, 18: 48, 19: 50,
-  20: 50, 21: 52, 22: 50, 23: 49, 24: 52, 25: 51, 26: 49, 27: 53, 28: 52, 29: 49, 30: 53,
+  8: 47, 9: 50, 10: 46, 11: 49, 12: 50, 13: 51, 14: 54, 15: 50, 16: 48, 17: 52, 18: 48, 19: 47,
+  20: 49, 21: 53, 22: 50, 23: 51, 24: 48, 25: 52, 26: 44, 27: 49, 28: 52, 29: 50, 30: 49,
 };
 
 /**
- * Tailles où la carte Alpha a été remplacée (Pèlerin, Instinct ou Courtisane) depuis la simulation :
- * le taux de VILLAGE_GAGNE est celui d'avant, il reste à confirmer en re-simulant (docs/compositions.md, * et **).
+ * Tailles dont le taux de VILLAGE_GAGNE n'a pas été mesuré avec la composition actuelle (l'appli dit « environ »).
+ * Vide : toutes les compositions ont été simulées sur le moteur sans carte Alpha (décembre 2026).
+ * À remplir si on change une composition sans re-simuler.
  */
-const TAUX_A_CONFIRMER = new Set([13, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
+const TAUX_A_CONFIRMER = new Set<number>([]);
 
 /** Plus grand nombre de joueurs qui a une composition conseillée (au-delà, le MJ compose lui-même). Aujourd'hui : 30. */
 export const MAX_COMPOSITION_CONSEILLEE = Math.max(...Object.keys(COMPOSITIONS_DEBUTANTS).map(Number));
@@ -298,7 +315,7 @@ export function villageGagneConseille(nbJoueurs: number): number | null {
   return VILLAGE_GAGNE[nbJoueurs] ?? null;
 }
 
-/** Le taux de cette taille a été mesuré avec l'ancienne carte Alpha : c'est une estimation à re-simuler. */
+/** Le taux de cette taille n'a pas été mesuré avec la composition actuelle : c'est une estimation à re-simuler. */
 export function tauxAConfirmer(nbJoueurs: number): boolean {
   return TAUX_A_CONFIRMER.has(nbJoueurs);
 }
