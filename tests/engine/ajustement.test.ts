@@ -100,8 +100,8 @@ describe('ajuster une salle avant de lancer la partie', () => {
   it('aide à l’équilibre : Spectres prévus et conseillés', () => {
     // À 12 joueurs débutants, on conseille 2 Spectres (docs/compositions.md).
     expect(equilibreSpectres(PLAN_COMPLET)).toEqual({ actuels: 2, conseilles: 2 });
-    // À 17, on en conseille 4 : un plan à 2 Spectres est signalé.
-    expect(equilibreSpectres({ ...PLAN_COMPLET, nbJoueurs: 17 })).toEqual({ actuels: 2, conseilles: 4 });
+    // À 18, on en conseille 3 : un plan à 2 Spectres est signalé.
+    expect(equilibreSpectres({ ...PLAN_COMPLET, nbJoueurs: 18 })).toEqual({ actuels: 2, conseilles: 3 });
     // De 26 à 30 aussi (5 ou 6 Spectres).
     expect(equilibreSpectres({ ...PLAN_COMPLET, nbJoueurs: 28 })).toEqual({ actuels: 2, conseilles: 5 });
     expect(equilibreSpectres({ ...PLAN_COMPLET, nbJoueurs: 30 })).toEqual({ actuels: 2, conseilles: 6 });
