@@ -2,22 +2,39 @@
 // puis le faire glisser pour le placer comme dans la vraie salle. Un appui court reste un simple toucher
 // (échange de rôles dans le générateur, choix du siège dans l'ajustement).
 
+import { SALLE } from './echelle-salle';
+
 /** Durée d'appui avant de pouvoir déplacer un siège (ms). */
 const APPUI_LONG = 350;
 /** Si le doigt bouge plus que ça avant la fin de l'appui long, ce n'est pas un déplacement. */
 const TOLERANCE = 10;
 
+/** Taille de la salle à l'écran (pt), d'après son échelle (--echelle-salle, voir echelle-salle.ts). */
+function tailleSalleAffichee(): { largeur: number; hauteur: number } {
+  const echelle = Number(getComputedStyle(document.documentElement).getPropertyValue('--echelle-salle')) || 1;
+  return { largeur: SALLE.largeur * echelle, hauteur: SALLE.hauteur * echelle };
+}
+
 /**
- * Passage d'un point de l'écran à une position du plan (0 à 100).
- * C'est l'inverse du placement des sièges dans style.css (.siege) :
+ * Nouvelle position du plan (0 à 100) quand le doigt a bougé de (dx, dy) pt depuis la saisie.
+ * On part de la position du siège au moment de la saisie et on ajoute le déplacement du doigt :
+ * on ne mesure pas la salle avec getBoundingClientRect, que Safari sur iPad calcule mal quand la salle est
+ * agrandie par `zoom` (échelle ≠ 1, donc en portrait) : le siège partait tout en haut et ne descendait plus.
+ * Le placement des sièges dans style.css (.siege) est
  *   left = 4 % + x × 0,92 %   et   top = 8 % + y × 0,84 %
+ * donc 1 % de la salle vaut 1 / 0,92 en x et 1 / 0,84 en y.
  */
-function versPlan(salle: HTMLElement, clientX: number, clientY: number): { x: number; y: number } {
-  const cadre = salle.getBoundingClientRect();
-  const gauche = ((clientX - cadre.left) / cadre.width) * 100;
-  const haut = ((clientY - cadre.top) / cadre.height) * 100;
+export function versPlan(
+  depart: { x: number; y: number },
+  dx: number,
+  dy: number,
+  salle: { largeur: number; hauteur: number },
+): { x: number; y: number } {
   const borne = (v: number) => Math.min(100, Math.max(0, v));
-  return { x: borne((gauche - 4) / 0.92), y: borne((haut - 8) / 0.84) };
+  return {
+    x: borne(depart.x + (dx / salle.largeur) * 100 / 0.92),
+    y: borne(depart.y + (dy / salle.hauteur) * 100 / 0.84),
+  };
 }
 
 /** Après un lâcher, le clic qui le suit (s'il arrive) n'est pas un échange de rôles. */
@@ -56,9 +73,18 @@ export function activerDeplacement(
     const depart = { x: evt.clientX, y: evt.clientY };
     let saisi = false;
     let position: { x: number; y: number } | null = null;
+    // Position du siège au moment de la saisie (ses --x / --y), et doigt à ce moment-là.
+    let origine = { x: 50, y: 50 };
+    let doigt = depart;
+    let dernier = depart; // dernière position du doigt connue avant la saisie
 
     const minuterie = window.setTimeout(() => {
       saisi = true;
+      origine = {
+        x: Number(siege.style.getPropertyValue('--x') || 50),
+        y: Number(siege.style.getPropertyValue('--y') || 50),
+      };
+      doigt = dernier;
       siege.classList.add('saisi');
       siege.setPointerCapture(evt.pointerId);
     }, APPUI_LONG);
@@ -66,11 +92,12 @@ export function activerDeplacement(
     const bouger = (e: PointerEvent) => {
       if (e.pointerId !== evt.pointerId) return;
       if (!saisi) {
+        dernier = { x: e.clientX, y: e.clientY };
         if (Math.hypot(e.clientX - depart.x, e.clientY - depart.y) > TOLERANCE) finir(false);
         return;
       }
       e.preventDefault();
-      position = versPlan(salle, e.clientX, e.clientY);
+      position = versPlan(origine, e.clientX - doigt.x, e.clientY - doigt.y, tailleSalleAffichee());
       siege.style.setProperty('--x', String(position.x));
       siege.style.setProperty('--y', String(position.y));
     };
