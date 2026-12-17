@@ -2,6 +2,8 @@
   "name": "la-malediction",
   "private": true,
   "version": "0.0.1",
+  "author": "Benjamin Cochery",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -181,3 +181,19 @@ aucune image ni aucun son généré.
 - branches de travail : `<type>/<description>`, par ex. `feat/vote-main-levee` ;
 - `main` : le nouveau départ, repris de zéro le 20/11/2026.
 - `ancien-code` : l'ancienne version, gardée seulement comme référence.
+
+## Licence
+
+© 2026 Benjamin Cochery. Le code est publié sous la licence
+**[PolyForm Noncommercial 1.0.0](LICENSE.md)** (texte officiel en anglais, c'est lui qui fait foi).
+
+En résumé :
+
+- **Permis** : utiliser l'appli, la lire, la modifier et la partager **sans but lucratif** (usage perso, associations,
+  écoles, soirées entre amis…), à condition de garder la licence et la ligne `Required Notice` avec chaque copie.
+- **Interdit** : gagner de l'argent avec l'appli ou avec une version modifiée (vente, abonnement, publicité, service payant,
+  usage dans une entreprise…) **sans l'accord écrit de l'auteur**.
+- **Seul l'auteur** peut l'exploiter commercialement ou accorder une licence commerciale à quelqu'un d'autre.
+
+Les images, sons et polices importés gardent leur propre licence (voir les fichiers `CREDITS.md` et les paquets
+`@fontsource`).
