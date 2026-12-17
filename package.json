@@ -2,6 +2,8 @@
   "name": "la-malediction",
   "private": true,
   "version": "0.0.1",
+  "author": "Benjamin Cochery",
+  "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "scripts": {
     "dev": "vite",
