@@ -12,16 +12,25 @@ La nuit comme le jour, le bouton **« Event »** donne un pouvoir aux morts (§ 
 ## 1. Mise en place — `mise-en-place.ts`, `generateur.ts`, `ajustement.ts`
 
 1. Le MJ choisit la salle et le nombre de joueurs, ce qui charge un **plan de salle** (un rôle par siège).
+   La salle **« Démo »** existe pour chaque nombre de joueurs de 8 à 30, **directement avec la composition conseillée** (`src/web/plans-demo.ts`) :
+   on peut créer une partie sans préparer de salle.
    Il peut aussi utiliser la **salle sur mesure** : composition conseillée, forme de la salle (tour de table, table rectangulaire, U) et tirage des rôles.
    **Modifier la salle** (le groupe annoncé à 15 arrive à 13 ou à 16) : bouton « ✏️ Modifier la salle » sur l'écran de choix.
    L'écran ressemble à « Salle sur mesure » (mêmes compteurs et même aperçu, `src/web/composants-salle.ts`), mais part de la salle choisie :
    - **Nom de la salle** : prérempli avec le nom actuel, modifiable (vide, « Valider » refuse : « Donne un nom à la salle ») ;
    - **Nombre de joueurs** (− / +, de 8 à 30) ;
+   - **Forme de la salle** : les mêmes modèles que « Salle sur mesure » (tour de table, table rectangulaire, U, deux rangées).
+     En choisir une replace tous les sièges d'un coup (siège 1 en haut à gauche), chacun garde son numéro et son rôle,
+     le pupitre revient à sa place par défaut (`disposerSelonForme`). Tant qu'une forme est choisie, ajouter ou retirer des joueurs
+     replace les sièges selon elle ; déplacer un siège ou le pupitre à la main la quitte. Au départ, aucune forme : les places de la salle de base ;
    - **Rôles `total / joueurs`** : « − » retire le siège de ce rôle qui a le plus grand numéro (les sièges suivants sont renumérotés, les prénoms suivent),
      « + » ajoute un siège de ce rôle à une place libre. La Trinité et les Doubles s'ajoutent et se retirent en entier ;
    - **Plan** : toucher deux sièges échange leurs rôles, l'appui long déplace un siège, « Mélanger les rôles » retire les rôles sans bouger les sièges.
-   L'appli ne choisit jamais à la place du MJ quel rôle enlever ou ajouter ; elle affiche les Spectres conseillés pour ce nombre de joueurs,
-   puis l'écart avec la composition conseillée : rôles en trop et rôles manquants (de 8 à 30, voir `compositions.md`).
+   L'appli affiche les Spectres conseillés pour ce nombre de joueurs, puis l'écart avec la composition conseillée :
+   rôles en trop et rôles manquants (de 8 à 30, voir `compositions.md`).
+   Le bouton **« Composition conseillée »** met d'un coup les rôles conseillés pour le nombre de joueurs voulu (`appliquerComposition`) :
+   il retire les rôles en trop (comme « − ») et ajoute les manquants à des places libres (comme « + ») ; les sièges gardés ne bougent pas.
+   Sans ce bouton, l'appli ne choisit jamais à la place du MJ quel rôle enlever ou ajouter.
    « Valider la salle » n'est possible qu'avec autant de rôles que de joueurs et un plan valide (`validerPlan`).
    **Valider enregistre les changements et remplace la salle de base** (`remplacerSalle`) : « Clown » à 15 devient « Clown » à 13,
    la salle à 15 n'apparaît plus et celle à 13 est sélectionnée. Renommée « Chapiteau », elle devient « Chapiteau » à 13 et « Clown » à 15 disparaît.

@@ -3,7 +3,15 @@
 // puis lance la partie (et peut enregistrer le plan ajusté comme une nouvelle salle).
 // Le plan obtenu est vérifié par validerPlan au moment de lancer, pas à chaque retouche :
 // on peut passer par un état incomplet (ex. Trinité à 2 le temps de changer le 3e rôle).
-import { compositionConseillee, maxJoueursPossible, melanger } from './generateur';
+import {
+  compositionConseillee,
+  disposer,
+  maxJoueursPossible,
+  melanger,
+  pupitreParDefaut,
+  type Composition,
+  type Forme,
+} from './generateur';
 import { MAX_JOUEURS, MIN_JOUEURS, compterRoles, type Plan, type Siege } from './plans';
 import { endroitLePlusLibre, positionPupitre } from './pupitre';
 import { ROLES } from './roles';
@@ -98,6 +106,47 @@ export function retirerRole(plan: Plan, role: RoleId): { plan: Plan; retires: nu
     retires.push(dernier);
   }
   return { plan: resultat, retires };
+}
+
+/**
+ * Met la salle à une composition donnée (bouton « Composition conseillée » de « Modifier la salle ») :
+ * on retire les rôles en trop (siège du plus grand numéro, comme « − ») et on ajoute les rôles manquants
+ * à des places libres (comme « + »). Les autres sièges ne bougent pas, ni leurs rôles.
+ * Renvoie aussi les numéros retirés, dans l'ordre, pour décaler les prénoms.
+ */
+export function appliquerComposition(plan: Plan, composition: Composition): { plan: Plan; retires: number[] } {
+  let resultat = plan;
+  const retires: number[] = [];
+  const nombre = (role: RoleId) => resultat.sieges.filter((s) => s.role === role).length;
+  const roles = [...new Set([...resultat.sieges.map((s) => s.role), ...(Object.keys(composition) as RoleId[])])];
+  for (;;) {
+    const enTrop = roles.find((r) => nombre(r) > (composition[r] ?? 0));
+    const manquant = roles.find((r) => nombre(r) < (composition[r] ?? 0));
+    if (!enTrop && !manquant) return { plan: resultat, retires };
+    // On retire d'abord, sauf si la salle passerait sous 8 joueurs : on ajoute alors avant.
+    if (enTrop && (!manquant || resultat.sieges.length - tailleGroupe(enTrop) >= MIN_JOUEURS)) {
+      const retrait = retirerRole(resultat, enTrop);
+      resultat = retrait.plan;
+      retires.push(...retrait.retires);
+    } else if (manquant) {
+      resultat = ajouterRole(resultat, manquant);
+    }
+  }
+}
+
+/**
+ * Replace les sièges selon une forme de salle (tour de table, table rectangulaire, U, deux rangées),
+ * comme dans « Salle sur mesure » : siège 1 en haut à gauche, puis le tour de la table.
+ * Chaque siège garde son numéro et son rôle ; le pupitre du MJ revient à sa place par défaut pour cette forme.
+ */
+export function disposerSelonForme(plan: Plan, forme: Forme): Plan {
+  const sieges = [...plan.sieges].sort((a, b) => a.numero - b.numero);
+  const positions = disposer(forme, sieges.length);
+  return {
+    ...plan,
+    sieges: sieges.map((s, i) => ({ ...s, position: positions[i] })),
+    pupitre: pupitreParDefaut(forme, positions),
+  };
 }
 
 /** Tire à nouveau les rôles au hasard sur les sièges, sans bouger les sièges. */
