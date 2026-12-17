@@ -2,9 +2,11 @@
 // Il ressemble à l'écran « Salle sur mesure » (mêmes compteurs de rôles, même aperçu du plan),
 // mais part de la salle choisie : on ne retire ou n'ajoute que ce qui change, les autres sièges restent en place.
 // « Valider la salle » enregistre les changements : la salle modifiée remplace la salle de base (remplacerSalle).
-// Le nom de la salle se change aussi ici (champ « Nom de la salle »).
+// Le nom de la salle se change aussi ici (champ « Nom de la salle »), et la forme de la salle
+// (mêmes modèles que « Salle sur mesure ») replace les sièges d'un coup.
 // Les règles (limites, cartes disponibles, plan valide) sont dans src/engine/ajustement.ts.
 import {
+  FORMES,
   MAX_JOUEURS,
   MIN_JOUEURS,
   ajouterRole,
@@ -14,12 +16,14 @@ import {
   compterRoles,
   deplacerPupitre,
   deplacerSiege,
+  disposerSelonForme,
   echangerRoles,
   equilibreSpectres,
   melangerRoles,
   retirerRole,
   tailleGroupe,
   validerPlan,
+  type Forme,
   type Plan,
   type RoleId,
 } from '../engine';
@@ -35,6 +39,11 @@ export interface EtatAjustement {
   nom: string;
   /** Nombre de joueurs voulu : il faut autant de rôles. */
   nbVise: number;
+  /**
+   * Forme de salle choisie (null = sièges placés comme dans la salle de base, ou à la main).
+   * Tant qu'une forme est choisie, ajouter ou retirer des sièges les replace selon cette forme.
+   */
+  forme: Forme | null;
   /** Premier siège touché pour un échange de rôles. */
   siegeChoisi: number | null;
   /** Prénoms qui suivent les sièges (retirer le siège 7 fait remonter ceux des sièges 8, 9…). */
@@ -50,6 +59,7 @@ export function nouvelAjustement(prevu: Plan, prenoms: string[]): EtatAjustement
     plan: structuredClone(prevu),
     nom: prevu.salle,
     nbVise: prevu.nbJoueurs,
+    forme: null,
     siegeChoisi: null,
     prenoms: [...prenoms],
     prenomsPrevus: [...prenoms],
@@ -96,6 +106,16 @@ export function ecranAjustement(a: EtatAjustement): string {
           ${bouton('+', `data-aj-nb="1" aria-label="Un joueur de plus" ${a.nbVise >= MAX_JOUEURS ? 'disabled' : ''}`, 'rond')}
           <span class="max">${ecart === 0 ? 'comme prévu' : `${ecart > 0 ? '+' : ''}${ecart} par rapport au plan`}</span>
         </div>
+
+        <h2>Forme de la salle</h2>
+        <div class="choix-ligne">${FORMES.map((f) =>
+          bouton(f.nom, `data-aj-forme="${f.id}"`, f.id === a.forme ? 'actif' : ''),
+        ).join('')}</div>
+        <p class="max">${
+          a.forme
+            ? 'Les sièges suivent cette forme, même si tu ajoutes ou retires des joueurs. Déplacer un siège à la main la quitte.'
+            : 'Choisis une forme pour replacer tous les sièges d\'un coup (siège 1 en haut à gauche) : chaque siège garde son rôle.'
+        }</p>
       </section>
 
       <section class="carte">
@@ -174,6 +194,9 @@ export function clicAjustement(a: EtatAjustement, d: DOMStringMap): ResultatAjus
         a.plan = plan;
         a.siegeChoisi = null;
       }
+    } else if (d.ajForme !== undefined) {
+      a.forme = d.ajForme as Forme;
+      a.siegeChoisi = null;
     } else if (d.ajMelanger !== undefined) {
       a.plan = melangerRoles(a.plan);
       a.siegeChoisi = null;
@@ -181,8 +204,13 @@ export function clicAjustement(a: EtatAjustement, d: DOMStringMap): ResultatAjus
       a.plan = structuredClone(a.prevu);
       a.nom = a.prevu.salle;
       a.nbVise = a.prevu.nbJoueurs;
+      a.forme = null;
       a.prenoms = [...a.prenomsPrevus];
       a.siegeChoisi = null;
+    }
+    // Une forme est choisie : les sièges la suivent (nouvelle forme, siège ajouté ou retiré).
+    if (a.forme && (d.ajForme !== undefined || d.ajMoins !== undefined || d.ajPlus !== undefined || d.ajConseil !== undefined)) {
+      a.plan = disposerSelonForme(a.plan, a.forme);
     }
   } catch (e) {
     a.erreur = e instanceof Error ? e.message : String(e);
@@ -193,9 +221,11 @@ export function clicAjustement(a: EtatAjustement, d: DOMStringMap): ResultatAjus
 /** Le MJ a lâché un siège à un nouvel endroit. */
 export function deplacerDansAjustement(a: EtatAjustement, numero: number, position: { x: number; y: number }): void {
   a.plan = deplacerSiege(a.plan, numero, position);
+  a.forme = null; // placé à la main : les sièges ne suivent plus la forme
 }
 
 /** Le MJ a lâché le pupitre à un nouvel endroit. */
 export function deplacerPupitreDansAjustement(a: EtatAjustement, position: { x: number; y: number }): void {
   a.plan = deplacerPupitre(a.plan, position);
+  a.forme = null; // sinon le prochain siège ajouté remettrait le pupitre à sa place par défaut
 }

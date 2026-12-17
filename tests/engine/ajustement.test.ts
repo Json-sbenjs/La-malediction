@@ -6,6 +6,7 @@ import {
   cartesRestantes,
   changerRole,
   compositionConseillee,
+  disposerSelonForme,
   creerPartie,
   ecartAvecConseillee,
   equilibreSpectres,
@@ -17,6 +18,7 @@ import {
   validerPlan,
   compterRoles,
 } from '../../src/engine';
+import { disposer, pupitreParDefaut } from '../../src/engine/generateur';
 import { PLAN_COMPLET, planDeTest } from './aides';
 
 // PLAN_COMPLET (12) : 1 Courtisane, 2 Protecteur, 3 Oracle, 4 Instinct, 5-6 Spectres,
@@ -250,5 +252,28 @@ describe('« Composition conseillée » dans Modifier la salle', () => {
     expect(encore.plan).toEqual(plan);
     expect(encore.retires).toEqual([]);
     expect(retires.length).toBeGreaterThan(0);
+  });
+});
+
+describe('forme de la salle dans Modifier la salle', () => {
+  const salle = {
+    ...PLAN_COMPLET,
+    sieges: PLAN_COMPLET.sieges.map((s) => ({ ...s, position: { x: 3 * s.numero, y: 7 } })),
+    pupitre: { x: 90, y: 90 },
+  };
+
+  it.each(['ovale', 'rectangle', 'u', 'rangees'] as const)('%s : sièges replacés selon la forme, rôles gardés', (forme) => {
+    const plan = disposerSelonForme(salle, forme);
+    const positions = disposer(forme, 12);
+    expect(plan.sieges.map((s) => s.numero)).toEqual(salle.sieges.map((s) => s.numero));
+    expect(plan.sieges.map((s) => s.role)).toEqual(salle.sieges.map((s) => s.role));
+    expect(plan.sieges.map((s) => s.position)).toEqual(positions);
+    expect(plan.pupitre).toEqual(pupitreParDefaut(forme, positions));
+    expect(validerPlan(plan)).toEqual([]);
+  });
+
+  it('le plan d\'origine ne bouge pas', () => {
+    disposerSelonForme(salle, 'u');
+    expect(salle.sieges[0].position).toEqual({ x: 3, y: 7 });
   });
 });

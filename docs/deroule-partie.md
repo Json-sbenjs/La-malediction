@@ -19,6 +19,10 @@ La nuit comme le jour, le bouton **« Event »** donne un pouvoir aux morts (§ 
    L'écran ressemble à « Salle sur mesure » (mêmes compteurs et même aperçu, `src/web/composants-salle.ts`), mais part de la salle choisie :
    - **Nom de la salle** : prérempli avec le nom actuel, modifiable (vide, « Valider » refuse : « Donne un nom à la salle ») ;
    - **Nombre de joueurs** (− / +, de 8 à 30) ;
+   - **Forme de la salle** : les mêmes modèles que « Salle sur mesure » (tour de table, table rectangulaire, U, deux rangées).
+     En choisir une replace tous les sièges d'un coup (siège 1 en haut à gauche), chacun garde son numéro et son rôle,
+     le pupitre revient à sa place par défaut (`disposerSelonForme`). Tant qu'une forme est choisie, ajouter ou retirer des joueurs
+     replace les sièges selon elle ; déplacer un siège ou le pupitre à la main la quitte. Au départ, aucune forme : les places de la salle de base ;
    - **Rôles `total / joueurs`** : « − » retire le siège de ce rôle qui a le plus grand numéro (les sièges suivants sont renumérotés, les prénoms suivent),
      « + » ajoute un siège de ce rôle à une place libre. La Trinité et les Doubles s'ajoutent et se retirent en entier ;
    - **Plan** : toucher deux sièges échange leurs rôles, l'appui long déplace un siège, « Mélanger les rôles » retire les rôles sans bouger les sièges.

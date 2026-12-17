@@ -90,6 +90,7 @@ export {
   appliquerComposition,
   cartesRestantes,
   changerRole,
+  disposerSelonForme,
   equilibreSpectres,
   melangerRoles,
   placeLibre,

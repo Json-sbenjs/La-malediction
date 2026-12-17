@@ -3,7 +3,15 @@
 // puis lance la partie (et peut enregistrer le plan ajusté comme une nouvelle salle).
 // Le plan obtenu est vérifié par validerPlan au moment de lancer, pas à chaque retouche :
 // on peut passer par un état incomplet (ex. Trinité à 2 le temps de changer le 3e rôle).
-import { compositionConseillee, maxJoueursPossible, melanger, type Composition } from './generateur';
+import {
+  compositionConseillee,
+  disposer,
+  maxJoueursPossible,
+  melanger,
+  pupitreParDefaut,
+  type Composition,
+  type Forme,
+} from './generateur';
 import { MAX_JOUEURS, MIN_JOUEURS, compterRoles, type Plan, type Siege } from './plans';
 import { endroitLePlusLibre, positionPupitre } from './pupitre';
 import { ROLES } from './roles';
@@ -124,6 +132,21 @@ export function appliquerComposition(plan: Plan, composition: Composition): { pl
       resultat = ajouterRole(resultat, manquant);
     }
   }
+}
+
+/**
+ * Replace les sièges selon une forme de salle (tour de table, table rectangulaire, U, deux rangées),
+ * comme dans « Salle sur mesure » : siège 1 en haut à gauche, puis le tour de la table.
+ * Chaque siège garde son numéro et son rôle ; le pupitre du MJ revient à sa place par défaut pour cette forme.
+ */
+export function disposerSelonForme(plan: Plan, forme: Forme): Plan {
+  const sieges = [...plan.sieges].sort((a, b) => a.numero - b.numero);
+  const positions = disposer(forme, sieges.length);
+  return {
+    ...plan,
+    sieges: sieges.map((s, i) => ({ ...s, position: positions[i] })),
+    pupitre: pupitreParDefaut(forme, positions),
+  };
 }
 
 /** Tire à nouveau les rôles au hasard sur les sièges, sans bouger les sièges. */
