@@ -74,7 +74,10 @@ Mise en page autour de la salle :
 - « Salle sur mesure » et « Modifier la salle » s'élargissent au-delà de 900 pt si la salle est plus grande (grand écran).
 - Les mesures de la mise en page (panneau, écart, barre du haut de 65 pt, marges) sont reprises dans `echelle-salle.ts` :
   si l'une change dans `style.css`, la changer aussi là.
-- Le glisser-déposer des sièges et du pupitre tombe juste à toutes les échelles (`versPlan` travaille en % de la salle affichée).
+- Le glisser-déposer des sièges et du pupitre tombe juste à toutes les échelles : `versPlan` (`src/web/deplacement.ts`) part de la
+  position du siège à la saisie et ajoute le trajet du doigt, rapporté à la taille affichée de la salle (`SALLE` × `--echelle-salle`).
+  Il ne mesure pas la salle avec `getBoundingClientRect` : Safari sur iPad la mesure mal quand elle est zoomée (échelle ≠ 1,
+  donc en portrait), et le siège partait tout en haut sans pouvoir redescendre.
 
 Garde-fous : `tests/regles/taille-salle.test.ts` (le CSS garde 712 × 713 et l'échelle) et
 `tests/regles/echelle-salle.test.ts` (échelle 1 sur l'iPad 8 en paysage, appli et Safari ; proportion inchangée ailleurs).
