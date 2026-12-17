@@ -181,3 +181,13 @@ aucune image ni aucun son généré.
 - branches de travail : `<type>/<description>`, par ex. `feat/vote-main-levee` ;
 - `main` : le nouveau départ, repris de zéro le 20/11/2026.
 - `ancien-code` : l'ancienne version, gardée seulement comme référence.
+
+## Licence
+
+© 2026 Benjamin Cochery. **Logiciel propriétaire, tous droits réservés** : voir [LICENSE.md](LICENSE.md).
+
+- **Seule la société Closed** (et les personnes qui travaillent pour elle) a le droit d'utiliser, de modifier et
+  de faire évoluer cette appli, pour ses propres besoins.
+- **Personne d'autre** n'a le droit de l'utiliser, de la copier, de la partager ou d'en tirer de l'argent sans
+  l'accord écrit de l'auteur. Que le code soit visible ne donne aucun droit.
+- Les images, sons et polices importés gardent leur propre licence (voir les fichiers `CREDITS.md`).
