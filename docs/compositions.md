@@ -8,15 +8,19 @@ Le MJ peut toujours la modifier dans « Salle sur mesure ».
 - **Salle sur mesure** : chaque nombre de joueurs part de sa composition conseillée. Sous les compteurs de rôles, l'appli dit
   si la composition choisie est la conseillée (avec la part des parties gagnées par le village en simulation),
   ou ce qui est **en trop** et ce qui **manque** par rapport à elle. Le bouton « Composition conseillée » la remet.
+- **Salle « Démo »** (écran de choix) : une salle par nombre de joueurs de 8 à 30, **déjà à la composition conseillée**
+  (`src/web/plans-demo.ts`, rôles tirés avec un hasard fixe). Le MJ peut lancer une partie sans rien composer.
 - **Modifier la salle** : même aide, pour le nombre de joueurs visé (ex. salle prévue à 15, groupe à 13, on a retiré l'Inquisiteur et le Médium :
-  « en trop : L'Instinct ; manquants : La Sainte »). L'appli **informe seulement** : c'est le MJ qui retire ou ajoute les rôles avec − / +.
+  « en trop : L'Instinct ; manquants : La Sainte »). Le MJ retire ou ajoute les rôles avec − / +, ou touche **« Composition conseillée »**
+  pour mettre d'un coup les rôles conseillés (les rôles en trop sont retirés, les manquants ajoutés à des places libres, les autres sièges ne bougent pas).
 - Moteur : `compositionConseillee(n)`, `villageGagneConseille(n)` et `ecartAvecConseillee(composition, n)` dans `src/engine/generateur.ts` ;
+  `appliquerComposition(plan, composition)` dans `src/engine/ajustement.ts` ;
   affichage : `aideEquilibre` dans `src/web/composants-salle.ts`. Les taux affichés sont ceux de la colonne « Village gagne » du tableau ci-dessous :
   si on refait la recherche, changer les deux (code et tableau) ensemble.
 - Tous les taux affichés ont été mesurés avec la composition actuelle : l'appli ne dit jamais « environ ». Si on change une composition sans re-simuler,
   ajouter la taille dans `TAUX_A_CONFIRMER` (l'appli dira alors « environ »).
 
-Si une taille n'avait pas de composition dans le tableau, `compositionConseillee(n)` renverrait `null`. Dans ce cas, le bouton « Composition conseillée » serait grisé et le MJ composerait lui-même. Aujourd'hui, toutes les tailles en ont une.
+Si une taille n'avait pas de composition dans le tableau, `compositionConseillee(n)` renverrait `null`. Dans ce cas, il n'y aurait pas de salle « Démo » à cette taille, les boutons « Composition conseillée » seraient grisés et le MJ composerait lui-même. Aujourd'hui, toutes les tailles en ont une.
 
 ## D'où viennent ces compositions
 

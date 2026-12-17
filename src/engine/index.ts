@@ -87,6 +87,7 @@ export { MAX_JOUEURS, MIN_JOUEURS, compterRoles } from './plans';
 export {
   ajouterRole,
   ajouterSiege,
+  appliquerComposition,
   cartesRestantes,
   changerRole,
   equilibreSpectres,

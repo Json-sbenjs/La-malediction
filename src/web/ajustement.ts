@@ -8,7 +8,9 @@ import {
   MAX_JOUEURS,
   MIN_JOUEURS,
   ajouterRole,
+  appliquerComposition,
   cartesRestantes,
+  compositionConseillee,
   compterRoles,
   deplacerPupitre,
   deplacerSiege,
@@ -102,7 +104,9 @@ export function ecranAjustement(a: EtatAjustement): string {
           Spectres : ${actuels}${conseilles === null ? '' : ` — conseillé pour ${a.nbVise} joueurs : ${conseilles}`}
         </p>
         ${aideEquilibre(compte, a.nbVise)}
-        <p class="max">« − » retire le siège de ce rôle qui a le plus grand numéro ; « + » ajoute un siège à une place libre.</p>
+        ${bouton('Composition conseillée', `data-aj-conseil ${compositionConseillee(a.nbVise) ? '' : 'disabled'}`)}
+        <p class="max">« Composition conseillée » met d'un coup les rôles conseillés pour ${a.nbVise} joueurs, sans bouger les sièges gardés.
+          « − » retire le siège de ce rôle qui a le plus grand numéro ; « + » ajoute un siège à une place libre.</p>
         <ul class="roles">${lignes}</ul>
       </section>
 
@@ -160,6 +164,14 @@ export function clicAjustement(a: EtatAjustement, d: DOMStringMap): ResultatAjus
       if (a.siegeChoisi === null) a.siegeChoisi = n;
       else {
         if (a.siegeChoisi !== n) a.plan = echangerRoles(a.plan, a.siegeChoisi, n);
+        a.siegeChoisi = null;
+      }
+    } else if (d.ajConseil !== undefined) {
+      const compo = compositionConseillee(a.nbVise);
+      if (compo) {
+        const { plan, retires } = appliquerComposition(a.plan, compo);
+        for (const numero of retires) a.prenoms.splice(numero - 1, 1);
+        a.plan = plan;
         a.siegeChoisi = null;
       }
     } else if (d.ajMelanger !== undefined) {

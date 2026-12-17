@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   ajouterRole,
   ajouterSiege,
+  appliquerComposition,
   cartesRestantes,
   changerRole,
+  compositionConseillee,
   creerPartie,
+  ecartAvecConseillee,
   equilibreSpectres,
   melangerRoles,
   placeLibre,
@@ -12,6 +15,7 @@ import {
   retirerRole,
   retirerSiege,
   validerPlan,
+  compterRoles,
 } from '../../src/engine';
 import { PLAN_COMPLET, planDeTest } from './aides';
 
@@ -194,5 +198,57 @@ describe('valider la salle modifiée : elle remplace la salle de base', () => {
   it('nom vide : on garde l\'ancien nom', () => {
     const apres = remplacerSalle([salle15], salle15, { ...salle15, salle: '   ' });
     expect(apres.map((p) => p.id)).toEqual(['Clown-15']);
+  });
+});
+
+describe('« Composition conseillée » dans Modifier la salle', () => {
+  // Salle à 10 de la capture du 17/12/2026 : 2 Spectres, 2 Pèlerins, Oracle, Protecteur, Sainte, Courtisane, Doubles ×2.
+  const base10 = planDeTest([
+    'spectre', 'pelerin', 'oracle', 'doubles', 'protecteur',
+    'spectre', 'sainte', 'courtisane', 'pelerin', 'doubles',
+  ]);
+  const salle10 = { ...base10, sieges: base10.sieges.map((s) => ({ ...s, position: { x: s.numero * 8, y: 20 } })) };
+
+  it('met d\'un coup les rôles conseillés pour 10 joueurs', () => {
+    const { plan } = appliquerComposition(salle10, compositionConseillee(10)!);
+    expect(plan.nbJoueurs).toBe(10);
+    expect(ecartAvecConseillee(compterRoles(plan), 10)).toEqual([]);
+    expect(validerPlan(plan)).toEqual([]);
+  });
+
+  it('les sièges dont le rôle est conseillé gardent leur place et leur rôle', () => {
+    const { plan } = appliquerComposition(salle10, compositionConseillee(10)!);
+    const gardes = ['spectre', 'oracle', 'protecteur', 'sainte'];
+    for (const s of salle10.sieges.filter((s) => gardes.includes(s.role))) {
+      expect(plan.sieges.some((p) => p.role === s.role && p.position.x === s.position.x && p.position.y === s.position.y)).toBe(true);
+    }
+  });
+
+  it('change aussi le nombre de joueurs : 10 → 13 et 10 → 8', () => {
+    const a13 = appliquerComposition(salle10, compositionConseillee(13)!).plan;
+    expect(a13.nbJoueurs).toBe(13);
+    expect(ecartAvecConseillee(compterRoles(a13), 13)).toEqual([]);
+    const a8 = appliquerComposition(salle10, compositionConseillee(8)!).plan;
+    expect(a8.nbJoueurs).toBe(8);
+    expect(ecartAvecConseillee(compterRoles(a8), 8)).toEqual([]);
+  });
+
+  it('à 8 joueurs, ne passe jamais sous 8 en cours de route', () => {
+    const salle8 = planDeTest(['spectre', 'spectre', 'pelerin', 'pelerin', 'pelerin', 'oracle', 'protecteur', 'sainte']);
+    const { plan } = appliquerComposition(salle8, compositionConseillee(8)!);
+    expect(ecartAvecConseillee(compterRoles(plan), 8)).toEqual([]);
+  });
+
+  it('donne les sièges retirés, pour décaler les prénoms', () => {
+    const { retires } = appliquerComposition(salle10, compositionConseillee(10)!);
+    expect(retires.length).toBe(5); // 2 Pèlerins, la Courtisane et les 2 Doubles
+  });
+
+  it('salle déjà conseillée : rien ne change', () => {
+    const { plan, retires } = appliquerComposition(salle10, compositionConseillee(10)!);
+    const encore = appliquerComposition(plan, compositionConseillee(10)!);
+    expect(encore.plan).toEqual(plan);
+    expect(encore.retires).toEqual([]);
+    expect(retires.length).toBeGreaterThan(0);
   });
 });

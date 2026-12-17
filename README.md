@@ -73,7 +73,7 @@ src/
     ├── generateur.ts  écran « salle sur mesure »
     ├── ajustement.ts  écran « Modifier la salle » (joueurs en plus ou en moins)
     ├── composants-salle.ts  compteurs de rôles, aperçu du plan et pupitre du MJ, communs aux écrans
-    ├── plans-demo.ts  plans de démonstration (en attendant les vrais)
+    ├── plans-demo.ts  salle « Démo » de 8 à 30 joueurs, à la composition conseillée
     ├── images.ts    illustrations des rôles et pictogrammes (icone())
     └── style.css
 tests/

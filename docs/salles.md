@@ -56,7 +56,8 @@ de se situer d'un coup d'œil (« je suis ici, le siège 1 est là »). Carré �
 Si le groupe n'a pas le nombre prévu, pas besoin de recréer une salle : écran de choix → « ✏️ Modifier la salle ».
 Même écran que « Salle sur mesure », mais on part de la salle choisie : on peut changer son **nom**, on règle le nombre de joueurs,
 puis les rôles avec − / + jusqu'à avoir autant de rôles que de joueurs (détail dans `deroule-partie.md`, § 1).
-L'appli montre l'écart avec la composition conseillée pour le nouveau nombre de joueurs (rôles en trop, rôles manquants) : le MJ s'en sert pour choisir quoi retirer ou ajouter.
+L'appli montre l'écart avec la composition conseillée pour le nouveau nombre de joueurs (rôles en trop, rôles manquants) : le MJ s'en sert pour choisir quoi retirer ou ajouter,
+ou touche **« Composition conseillée »** pour mettre d'un coup les rôles conseillés (les sièges gardés ne bougent pas).
 
 « Valider la salle » **enregistre les changements et remplace la salle de base** : « Clown » à 15 devient « Clown » à 13
 (la salle à 15 n'apparaît plus). Si le MJ l'a renommée « Chapiteau », c'est « Chapiteau » à 13 qui la remplace.

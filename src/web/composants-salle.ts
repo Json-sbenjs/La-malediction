@@ -96,7 +96,7 @@ function listeRoles(ecarts: EcartRole[], nombre: (e: EcartRole) => number): stri
 /**
  * Aide à l'équilibre (simulation de décembre 2026, docs/compositions.md) : compare la composition choisie
  * à la composition conseillée pour ce nombre de joueurs et dit ce qui change.
- * L'appli informe seulement : c'est le MJ qui choisit les rôles avec les compteurs − / +.
+ * L'appli informe : le MJ choisit les rôles avec les compteurs − / +, ou met tout d'un coup avec « Composition conseillée ».
  * Rien n'est affiché s'il n'y a pas de composition conseillée à ce nombre de joueurs.
  */
 export function aideEquilibre(composition: Composition, nbJoueurs: number): string {
